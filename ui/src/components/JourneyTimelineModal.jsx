@@ -274,7 +274,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
         ? journey.today_duration_str
         : (dailyRec?.duration_str || (dailyRec?.duration_minutes ? `${dailyRec.duration_minutes}m` : null));
 
-      const isOngoing = dStr === todayStr && (journey?.today_status === 'IN HOSPITAL' || !dailyRec?.is_checkout_verified);
+      const isOngoing = dStr === todayStr && (journey?.today_status === 'IN BAKERY' || journey?.today_status === 'IN HOSPITAL' || journey?.today_status === 'in_hospital' || !dailyRec?.is_checkout_verified);
 
       return {
         date: dStr,
@@ -367,7 +367,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              backgroundColor: '#0284c7',
+              backgroundColor: '#d45770',
               color: '#ffffff'
             }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -393,7 +393,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                 <span style={{
                   fontSize: '13px',
                   fontFamily: 'var(--font-mono)',
-                  color: '#0284c7',
+                  color: '#d45770',
                   fontWeight: '800',
                   backgroundColor: '#e0f2fe',
                   padding: '2px 8px',
@@ -466,7 +466,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                 height: '84px',
                 borderRadius: '10px',
                 overflow: 'hidden',
-                border: '2px solid #0284c7',
+                border: '2px solid #d45770',
                 backgroundColor: '#e2e8f0',
                 flexShrink: 0,
                 boxShadow: '0 2px 6px rgba(2,132,199,0.15)',
@@ -503,7 +503,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                         borderRadius: '6px',
                         overflow: 'hidden',
                         cursor: 'pointer',
-                        border: selectedCropIdx === idx ? '2px solid #0284c7' : '1px solid #cbd5e1',
+                        border: selectedCropIdx === idx ? '2px solid #d45770' : '1px solid #cbd5e1',
                         opacity: selectedCropIdx === idx ? 1 : 0.7,
                         transition: 'all 0.15s'
                       }}
@@ -607,7 +607,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                   fontSize: '11px',
                   fontWeight: '700',
                   cursor: 'pointer',
-                  backgroundColor: dateFilter === id ? '#0284c7' : '#ffffff',
+                  backgroundColor: dateFilter === id ? '#d45770' : '#ffffff',
                   color: dateFilter === id ? '#ffffff' : '#475569',
                   boxShadow: dateFilter === id ? '0 1px 3px rgba(2,132,199,0.3)' : '0 1px 2px rgba(0,0,0,0.05)',
                   transition: 'all 0.15s'
@@ -685,8 +685,8 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
               cursor: 'pointer',
               fontSize: '13px',
               fontWeight: '700',
-              color: activeTab === 'attendance_history' ? '#0284c7' : '#64748b',
-              borderBottom: activeTab === 'attendance_history' ? '3px solid #0284c7' : '3px solid transparent'
+              color: activeTab === 'attendance_history' ? '#d45770' : '#64748b',
+              borderBottom: activeTab === 'attendance_history' ? '3px solid #d45770' : '3px solid transparent'
             }}
           >
             📅 Daily Attendance Records ({filteredDailyHistory.length} Days in Filter)
@@ -701,8 +701,8 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
               cursor: 'pointer',
               fontSize: '13px',
               fontWeight: '700',
-              color: activeTab === 'camera_journey' ? '#0284c7' : '#64748b',
-              borderBottom: activeTab === 'camera_journey' ? '3px solid #0284c7' : '3px solid transparent'
+              color: activeTab === 'camera_journey' ? '#d45770' : '#64748b',
+              borderBottom: activeTab === 'camera_journey' ? '3px solid #d45770' : '3px solid transparent'
             }}
           >
             📹 Check-In / Check-Out Passages & Movement ({filteredCheckpoints.length} Sightings)
@@ -738,7 +738,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                       <th style={{ padding: '10px 14px', fontWeight: '800' }}>Date</th>
                       <th style={{ padding: '10px 14px', fontWeight: '800' }}>First Check-In (Entry)</th>
                       <th style={{ padding: '10px 14px', fontWeight: '800' }}>Final Check-Out (Exit)</th>
-                      <th style={{ padding: '10px 14px', fontWeight: '800' }}>Hospital Duration</th>
+                      <th style={{ padding: '10px 14px', fontWeight: '800' }}>Time at the bakery</th>
                       <th style={{ padding: '10px 14px', fontWeight: '800' }}>In & Out Count</th>
                       <th style={{ padding: '10px 14px', fontWeight: '800' }}>Status</th>
                       <th style={{ padding: '10px 14px', fontWeight: '800' }}>Journey Track</th>
@@ -852,7 +852,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                                 borderRadius: '6px',
                                 border: '1px solid #bae6fd',
                                 backgroundColor: '#f0f9ff',
-                                color: '#0284c7',
+                                color: '#d45770',
                                 cursor: 'pointer',
                                 display: 'inline-flex',
                                 alignItems: 'center',
@@ -929,7 +929,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                         key={dayGroup.date}
                         style={{
                           marginBottom: '16px',
-                          border: isToday ? '1.5px solid #0284c7' : '1px solid #e2e8f0',
+                          border: isToday ? '1.5px solid #d45770' : '1px solid #e2e8f0',
                           borderRadius: '12px',
                           backgroundColor: '#ffffff',
                           overflow: 'hidden',
@@ -960,7 +960,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                               width: '26px',
                               height: '26px',
                               borderRadius: '6px',
-                              backgroundColor: isToday ? '#0284c7' : '#e2e8f0',
+                              backgroundColor: isToday ? '#d45770' : '#e2e8f0',
                               color: isToday ? '#ffffff' : '#475569',
                               fontSize: '11px',
                               fontWeight: '800'
@@ -976,7 +976,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                                   {dayGroup.daySub}
                                 </span>
                                 {isToday && (
-                                  <span style={{ fontSize: '9px', fontWeight: '800', color: '#0284c7', backgroundColor: '#e0f2fe', padding: '1px 6px', borderRadius: '4px' }}>
+                                  <span style={{ fontSize: '9px', fontWeight: '800', color: '#d45770', backgroundColor: '#e0f2fe', padding: '1px 6px', borderRadius: '4px' }}>
                                     ACTIVE TODAY
                                   </span>
                                 )}
@@ -1017,7 +1017,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                               }}
                               style={{
                                 border: '1px solid #cbd5e1',
-                                backgroundColor: isExpanded ? '#0284c7' : '#ffffff',
+                                backgroundColor: isExpanded ? '#d45770' : '#ffffff',
                                 color: isExpanded ? '#ffffff' : '#0369a1',
                                 fontSize: '11px',
                                 fontWeight: '700',
@@ -1059,7 +1059,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                                     width: '24px',
                                     height: '24px',
                                     borderRadius: '50%',
-                                    backgroundColor: isExit ? '#f59e0b' : isEntry ? '#10b981' : '#0284c7',
+                                    backgroundColor: isExit ? '#f59e0b' : isEntry ? '#10b981' : '#d45770',
                                     border: '3px solid #ffffff',
                                     boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
                                     display: 'flex',
@@ -1155,7 +1155,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                                               height: '56px',
                                               borderRadius: '10px',
                                               overflow: 'hidden',
-                                              border: '2px solid #0284c7',
+                                              border: '2px solid #d45770',
                                               boxShadow: '0 2px 4px rgba(2, 132, 199, 0.2)',
                                               backgroundColor: '#e0f2fe',
                                               position: 'relative'
@@ -1279,7 +1279,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
               style={{
                 padding: '7px 18px',
                 borderRadius: '7px',
-                backgroundColor: '#0284c7',
+                backgroundColor: '#d45770',
                 color: '#ffffff',
                 border: 'none',
                 fontWeight: '700',
@@ -1373,7 +1373,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
                   padding: '7px 16px',
                   borderRadius: '7px',
                   border: 'none',
-                  backgroundColor: '#0284c7',
+                  backgroundColor: '#d45770',
                   color: '#ffffff',
                   fontSize: '12px',
                   fontWeight: '700',

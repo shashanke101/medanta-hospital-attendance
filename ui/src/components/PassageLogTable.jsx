@@ -10,7 +10,7 @@ export default function PassageLogTable({ visitors = [], alerts = [], onOpenJour
   const baseList = useMemo(() => {
     let list = visitors || [];
     if (filterMode === 'in_hospital') {
-      return list.filter(v => v.today_status === 'IN HOSPITAL' || !v.is_checkout_verified);
+      return list.filter(v => v.today_status === 'IN BAKERY' || v.today_status === 'IN HOSPITAL' || v.today_status === 'in_hospital' || !v.is_checkout_verified);
     }
     if (filterMode === 'checked_out') {
       return list.filter(v => v.today_status === 'CHECKED OUT' || v.is_checkout_verified);
@@ -83,7 +83,7 @@ export default function PassageLogTable({ visitors = [], alerts = [], onOpenJour
             Staff Attendance Movement & Passage Audit Log
           </h3>
           <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-            Cryptographically audited passage events across hospital checkpoints with biometric verification scores, dwell times, and check-out tracking.
+            Check-ins across the bakery cameras, with match scores and time on site.
           </p>
         </div>
 
@@ -143,7 +143,7 @@ export default function PassageLogTable({ visitors = [], alerts = [], onOpenJour
                   border: 'none',
                   cursor: 'pointer',
                   backgroundColor: filterMode === btn.id ? '#ffffff' : 'transparent',
-                  color: filterMode === btn.id ? '#0284c7' : 'var(--text-muted)',
+                  color: filterMode === btn.id ? '#d45770' : 'var(--text-muted)',
                   boxShadow: filterMode === btn.id ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
                   transition: 'all 0.15s ease'
                 }}
@@ -330,7 +330,7 @@ export default function PassageLogTable({ visitors = [], alerts = [], onOpenJour
                           borderRadius: '6px',
                           backgroundColor: '#f0f9ff',
                           border: '1px solid #bae6fd',
-                          color: '#0284c7',
+                          color: '#d45770',
                           fontSize: '11px',
                           fontWeight: '700',
                           cursor: 'pointer'

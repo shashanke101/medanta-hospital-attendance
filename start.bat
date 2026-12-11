@@ -1,7 +1,7 @@
 @echo off
-title Medanta Hospital - Staff Attendance Tracking System
+title Harley's - Staff Attendance
 echo ======================================================================
-echo   Medanta Hospital - Staff Attendance Tracking System
+echo   Harley's - Staff Attendance
 echo   Opening at: http://localhost:8198
 echo ======================================================================
 cd /d "%~dp0backend"

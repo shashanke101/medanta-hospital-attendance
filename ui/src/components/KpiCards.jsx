@@ -81,10 +81,10 @@ export default function KpiCards({ kpis, period = 'today', onDataRefresh }) {
       value: Number(totalPersonnel).toLocaleString(),
       secondary: null,
       subtext: `Total personnel enrolled (${pText})`,
-      accent: '#2563eb', // Blue
-      bgLight: '#eff6ff',
+      accent: '#d45770',
+      bgLight: '#fdf6f7',
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d45770" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
           <circle cx="9" cy="7" r="4" />
           <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -94,7 +94,7 @@ export default function KpiCards({ kpis, period = 'today', onDataRefresh }) {
     },
     {
       id: 'in_campus',
-      label: 'In Campus Now',
+      label: 'In the bakery',
       value: Number(inCampusNow).toLocaleString(),
       secondary: `(${inCampusPct}%)`,
       subtext: `${checkedOut} departures verified today`,
@@ -171,10 +171,10 @@ export default function KpiCards({ kpis, period = 'today', onDataRefresh }) {
     },
     {
       id: 'doctors_present',
-      label: 'Doctors Present',
+      label: 'Staff On Shift',
       value: `${doctorsPresent} / ${totalDoctors}`,
       secondary: `(${doctorsPct}%)`,
-      subtext: 'Consultants & Specialists on duty',
+      subtext: 'People checked in today',
       accent: '#7c3aed', // Purple
       bgLight: '#f5f3ff',
       icon: (
@@ -212,10 +212,10 @@ export default function KpiCards({ kpis, period = 'today', onDataRefresh }) {
       value: avgStops,
       secondary: null,
       subtext: 'Checkpoints per employee',
-      accent: '#0284c7', // Sky Blue
+      accent: '#d45770', // Sky Blue
       bgLight: '#f0f9ff',
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d45770" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="3" />
           <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
         </svg>
@@ -228,7 +228,7 @@ export default function KpiCards({ kpis, period = 'today', onDataRefresh }) {
       secondary: null,
       subtext: (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#059669', fontWeight: '700' }}>
-          <span>▲</span> Clinical & Ward Zones
+          <span>▲</span> Packaging floor
         </span>
       ),
       accent: '#e11d48', // Rose / Red

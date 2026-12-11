@@ -1,18 +1,13 @@
 import React, { useState, useMemo, useEffect } from 'react';
 
 const DEPARTMENTS = [
-  'Cardiology', 'Oncology', 'Neurosciences', 'Orthopaedics',
-  'Emergency & Trauma', 'ICU & Critical Care', 'Nursing Services',
-  'Operations (OT)', 'General Staff', 'Cardiology & Cardiac Surgery',
-  'Liver Transplantation & Hepatobiliary', 'Critical Care & Anaesthesiology',
-  'Nursing Operations', 'Security & Surveillance'
+  'Kitchen', 'Counter', 'Seating', 'Packaging', 'Bakery Floor',
+  'Dispatch', 'Security', 'General Staff'
 ];
 
 const ROLES = [
-  'Consultant', 'Senior Consultant', 'Director', 'Staff Nurse', 'Head Nurse',
-  'OT Technician', 'Staff Member', 'Registered Staff', 'Sr. Anaesthesiologist',
-  'Security Officer', 'Admin Staff', 'Facility Support', 'Lab Technician',
-  'Resident Doctor', 'Intern'
+  'Baker', 'Head Baker', 'Counter Staff', 'Floor Staff', 'Packing Staff',
+  'Supervisor', 'Staff Member', 'Security', 'Admin Staff'
 ];
 
 const fmtTime = (ts) => {
@@ -244,7 +239,7 @@ export default function EmployeeRegistry({
   };
 
   const handleDeleteAllAutoEnrolled = async () => {
-    if (!window.confirm(`Are you sure you want to delete ALL auto-enrolled profiles (${autoEnrolledStaff.length})?\n\nRegistered doctors and staff will be preserved.`)) {
+    if (!window.confirm(`Are you sure you want to delete ALL auto-enrolled profiles (${autoEnrolledStaff.length})?\n\nNamed bakery staff will be preserved.`)) {
       return;
     }
     try {
@@ -301,7 +296,7 @@ export default function EmployeeRegistry({
       const isCheckedOut = v.today_status === 'CHECKED OUT' || v.is_checkout_verified || v.is_absent_from_premises;
       const isExitLast = v.last_camera && (String(v.last_camera).toLowerCase().includes('exit') || String(v.camera_name || '').toLowerCase().includes('exit'));
       const hasCheckedIn = Boolean(v.today_check_in);
-      const isNotBack = v.today_status !== 'IN HOSPITAL' && v.today_status !== 'in_hospital';
+      const isNotBack = v.today_status !== 'IN BAKERY' && v.today_status !== 'IN HOSPITAL' && v.today_status !== 'in_hospital';
       return hasCheckedIn && (isCheckedOut || isExitLast) && isNotBack;
     }).map(v => {
       let missingMins = v.missing_mins || 0;
@@ -531,7 +526,7 @@ export default function EmployeeRegistry({
               fontSize: '12px',
               fontWeight: '700',
               cursor: 'pointer',
-              backgroundColor: activeSection === 'details' ? '#0284c7' : 'transparent',
+              backgroundColor: activeSection === 'details' ? '#d45770' : 'transparent',
               color: activeSection === 'details' ? '#ffffff' : '#64748b',
               boxShadow: activeSection === 'details' ? '0 2px 4px rgba(2, 132, 199, 0.25)' : 'none',
               transition: 'all 0.15s ease'
@@ -711,7 +706,7 @@ export default function EmployeeRegistry({
           ) : activeSection !== 'absent' ? (
             <button
               onClick={() => setAddOpen(true)}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 14px', borderRadius: '8px', backgroundColor: '#0284c7', color: '#fff', border: 'none', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 14px', borderRadius: '8px', backgroundColor: '#d45770', color: '#fff', border: 'none', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               Add Employee
@@ -838,9 +833,9 @@ export default function EmployeeRegistry({
                       gap: '6px',
                       padding: '7px 14px',
                       borderRadius: '7px',
-                      border: '1.5px dashed #0284c7',
+                      border: '1.5px dashed #d45770',
                       backgroundColor: '#f0f9ff',
-                      color: '#0284c7',
+                      color: '#d45770',
                       fontSize: '11px',
                       fontWeight: '800',
                       cursor: facePhotos.length >= 6 ? 'not-allowed' : 'pointer',
@@ -884,7 +879,7 @@ export default function EmployeeRegistry({
                             height: '54px',
                             borderRadius: '8px',
                             overflow: 'hidden',
-                            border: idx === 0 ? '2px solid #0284c7' : '1px solid #cbd5e1',
+                            border: idx === 0 ? '2px solid #d45770' : '1px solid #cbd5e1',
                             backgroundColor: '#000',
                             flexShrink: 0,
                             boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
@@ -1155,7 +1150,7 @@ export default function EmployeeRegistry({
                 <button key={id} onClick={() => setStatusFilter(id)}
                   style={{ padding: '3px 10px', borderRadius: '5px', border: 'none', fontSize: '11px', fontWeight: '700', cursor: 'pointer',
                     backgroundColor: statusFilter === id ? (id === 'blacklisted' ? '#fee2e2' : '#ffffff') : 'transparent',
-                    color: statusFilter === id ? (id === 'blacklisted' ? '#dc2626' : '#0284c7') : '#64748b',
+                    color: statusFilter === id ? (id === 'blacklisted' ? '#dc2626' : '#d45770') : '#64748b',
                     boxShadow: statusFilter === id ? '0 1px 2px rgba(0,0,0,0.08)' : 'none' }}>
                   {label}
                 </button>
@@ -1262,7 +1257,7 @@ export default function EmployeeRegistry({
                     >
                       {/* ID */}
                       <td style={{ padding: '10px 14px', whiteSpace: 'nowrap' }}>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontWeight: '800', fontSize: '12px', color: '#0284c7' }}>{v.id}</span>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontWeight: '800', fontSize: '12px', color: '#d45770' }}>{v.id}</span>
                       </td>
 
                       {/* Thumbnail + Name + badge */}
@@ -1367,7 +1362,7 @@ export default function EmployeeRegistry({
                             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#0f172a', fontWeight: '700' }}>
                               {fmtTime(v.last_seen)}
                             </div>
-                            <div style={{ fontSize: '10px', color: '#0284c7', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '3px', marginTop: '1px' }}>
+                            <div style={{ fontSize: '10px', color: '#d45770', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '3px', marginTop: '1px' }}>
                               <span>📍</span>
                               <span style={{ maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                 {v.last_camera_name || v.camera_name || 'Checkpoint'}
@@ -1462,7 +1457,7 @@ export default function EmployeeRegistry({
                                 e.stopPropagation();
                                 if (onSelectEmployee) onSelectEmployee(v.id);
                               }}
-                              style={{ padding: '3px 8px', borderRadius: '5px', backgroundColor: '#f0f9ff', border: '1px solid #bae6fd', fontSize: '11px', cursor: 'pointer', color: '#0284c7', fontWeight: '700' }}
+                              style={{ padding: '3px 8px', borderRadius: '5px', backgroundColor: '#f0f9ff', border: '1px solid #bae6fd', fontSize: '11px', cursor: 'pointer', color: '#d45770', fontWeight: '700' }}
                               title="View photos & in/out history"
                             >
                               View ➔
@@ -1520,7 +1515,7 @@ export default function EmployeeRegistry({
                       key={p}
                       onClick={() => setPage(p)}
                       style={{ width: '28px', height: '28px', borderRadius: '5px', border: 'none', fontSize: '11px', fontWeight: '700', cursor: 'pointer',
-                        backgroundColor: page === p ? '#0284c7' : '#fff',
+                        backgroundColor: page === p ? '#d45770' : '#fff',
                         color: page === p ? '#fff' : '#475569',
                         boxShadow: page === p ? '0 1px 2px rgba(2,132,199,0.3)' : 'none' }}>
                       {p}
@@ -1571,7 +1566,7 @@ export default function EmployeeRegistry({
               </div>
               <div>
                 <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '800', color: '#9a3412' }}>
-                  Hospital Working Hours — Absence & Outside-Premises Monitoring
+                  Bakery hours — who has left during the shift
                 </h4>
                 <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#c2410c' }}>
                   Tracks employees who checked in today, crossed the exit gate during working hours, and have not yet been detected entering back.
@@ -1672,7 +1667,7 @@ export default function EmployeeRegistry({
                         ✓ All Staff Are Currently Inside Premises
                       </div>
                       <div style={{ fontSize: '12px', color: '#94a3b8' }}>
-                        No employees currently detected as departed from hospital premises during their active shift.
+                        No employees have left the bakery during this shift.
                       </div>
                     </td>
                   </tr>
@@ -1716,7 +1711,7 @@ export default function EmployeeRegistry({
                       >
                         {/* ID */}
                         <td style={{ padding: '10px 14px', whiteSpace: 'nowrap' }}>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: '800', fontSize: '12px', color: '#0284c7' }}>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: '800', fontSize: '12px', color: '#d45770' }}>
                             {v.id}
                           </span>
                         </td>
@@ -1930,7 +1925,7 @@ export default function EmployeeRegistry({
               </div>
               <div>
                 <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '800', color: '#9f1239' }}>
-                  Hospital Security Watchlist & Blacklisted Persons Registry
+                  Bakery watchlist
                 </h4>
                 <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#be123c' }}>
                   Active CCTV biometric surveillance continuously compares faces in all camera feeds against this registry. Any match instantly triggers high-priority security HUD alerts.
@@ -2089,7 +2084,7 @@ export default function EmployeeRegistry({
 
                         {/* Target / Alias ID */}
                         <td style={{ padding: '10px 14px', whiteSpace: 'nowrap' }}>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: '800', fontSize: '12px', color: '#0284c7' }}>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: '800', fontSize: '12px', color: '#d45770' }}>
                             {targetId}
                           </span>
                         </td>
@@ -2196,7 +2191,7 @@ export default function EmployeeRegistry({
                                   border: '1px solid #bae6fd',
                                   fontSize: '11px',
                                   cursor: 'pointer',
-                                  color: '#0284c7',
+                                  color: '#d45770',
                                   fontWeight: '700'
                                 }}
                                 title="Audit full CCTV movement journey"

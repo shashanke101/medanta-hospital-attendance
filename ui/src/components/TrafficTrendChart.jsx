@@ -21,13 +21,13 @@ export default function TrafficTrendChart({ trendData, activeFilter = 'today', o
   const titleMap = {
     today: 'Hourly Staff Shift Flow (Check-Ins & Activity)',
     yesterday: "Yesterday's Staff Shift Flow & Duty Hours",
-    '7d': 'Past 7 Days Hospital Staff Daily Attendance Flow',
+    '7d': 'Past 7 days staff attendance',
     '30d': 'Past 30 Days Staff Attendance Trends & Presence'
   };
 
   const subtitleMap = {
-    today: 'Distinct employees verified across hospital checkpoints (Arrivals, transits, and exit verifications)',
-    yesterday: 'Distinct employees on duty yesterday across hospital checkpoints',
+    today: 'Distinct employees seen on the bakery cameras today',
+    yesterday: 'Distinct employees on duty yesterday',
     '7d': 'Daily staff present over the last 7 calendar days',
     '30d': 'Aggregated daily staff attendance across the past 30 days'
   };
@@ -75,7 +75,7 @@ export default function TrafficTrendChart({ trendData, activeFilter = 'today', o
                 border: 'none',
                 cursor: 'pointer',
                 backgroundColor: activeFilter === btn.id ? '#ffffff' : 'transparent',
-                color: activeFilter === btn.id ? '#0284c7' : 'var(--text-muted)',
+                color: activeFilter === btn.id ? '#d45770' : 'var(--text-muted)',
                 boxShadow: activeFilter === btn.id ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
                 transition: 'all 0.15s ease'
               }}
@@ -120,7 +120,7 @@ export default function TrafficTrendChart({ trendData, activeFilter = 'today', o
                 <span style={{
                   fontSize: '11px',
                   fontWeight: '800',
-                  color: isPeak ? '#0284c7' : hasCount ? '#0f172a' : '#94a3b8',
+                  color: isPeak ? '#d45770' : hasCount ? '#0f172a' : '#94a3b8',
                   lineHeight: 1
                 }}>
                   {item.count}
@@ -134,7 +134,7 @@ export default function TrafficTrendChart({ trendData, activeFilter = 'today', o
                     whiteSpace: 'nowrap',
                     lineHeight: 1
                   }}>
-                    <span style={{ color: '#0284c7' }} title="Male Staff">{item.males || 0}♂</span>
+                    <span style={{ color: '#d45770' }} title="Male Staff">{item.males || 0}♂</span>
                     <span style={{ color: '#ec4899' }} title="Female Staff">{item.females || 0}♀</span>
                   </span>
                 )}
@@ -148,7 +148,7 @@ export default function TrafficTrendChart({ trendData, activeFilter = 'today', o
                   height: `${barHeightPx}px`,
                   minHeight: hasCount ? '8px' : '4px',
                   borderRadius: '5px 5px 2px 2px',
-                  backgroundColor: isPeak ? '#0284c7' : hasCount ? '#38bdf8' : '#e2e8f0',
+                  backgroundColor: isPeak ? '#d45770' : hasCount ? '#38bdf8' : '#e2e8f0',
                   boxShadow: isPeak ? '0 4px 6px -1px rgba(2, 132, 199, 0.3)' : hasCount ? '0 2px 4px -1px rgba(56, 189, 248, 0.2)' : 'none',
                   transition: 'height 0.3s ease, background-color 0.2s',
                   cursor: 'pointer'

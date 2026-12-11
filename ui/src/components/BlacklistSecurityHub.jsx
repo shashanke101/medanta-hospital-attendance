@@ -29,7 +29,7 @@ export default function BlacklistSecurityHub({ watchlist, alerts, onRemoveBlackl
   // New Staff Enrollment Form State
   const [staffName, setStaffName] = useState('');
   const [staffEmpId, setStaffEmpId] = useState('');
-  const [staffDept, setStaffDept] = useState('Cardiology');
+  const [staffDept, setStaffDept] = useState('Packaging');
   const [staffDesig, setStaffDesig] = useState('Consultant');
   const [staffPhotoB64, setStaffPhotoB64] = useState('');
   const [enrollingStaff, setEnrollingStaff] = useState(false);
@@ -129,7 +129,7 @@ export default function BlacklistSecurityHub({ watchlist, alerts, onRemoveBlackl
             </span>
           </h3>
           <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-            Register new hospital doctors, nurses, and administrative staff members. Enrolled staff members are instantly recognized across all cameras by their registered names.
+            Register bakery staff. Enrolled people are recognized on the cameras by name.
           </p>
         </div>
 
@@ -146,7 +146,7 @@ export default function BlacklistSecurityHub({ watchlist, alerts, onRemoveBlackl
               border: 'none',
               cursor: 'pointer',
               backgroundColor: activeTab === 'enroll' ? '#ffffff' : 'transparent',
-              color: activeTab === 'enroll' ? '#0284c7' : 'var(--text-muted)',
+              color: activeTab === 'enroll' ? '#d45770' : 'var(--text-muted)',
               boxShadow: activeTab === 'enroll' ? '0 1px 2px rgba(0,0,0,0.08)' : 'none'
             }}
           >
@@ -164,7 +164,7 @@ export default function BlacklistSecurityHub({ watchlist, alerts, onRemoveBlackl
               border: 'none',
               cursor: 'pointer',
               backgroundColor: activeTab === 'watchlist' ? '#ffffff' : 'transparent',
-              color: activeTab === 'watchlist' ? '#0284c7' : 'var(--text-muted)',
+              color: activeTab === 'watchlist' ? '#d45770' : 'var(--text-muted)',
               boxShadow: activeTab === 'watchlist' ? '0 1px 2px rgba(0,0,0,0.08)' : 'none'
             }}
           >
@@ -219,11 +219,11 @@ export default function BlacklistSecurityHub({ watchlist, alerts, onRemoveBlackl
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '4px' }}>
-                  Full Name (Doctor / Nurse / Staff) *
+                  Full name *
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Dr. Naresh Trehan / Sister Sunita Sharma"
+                  placeholder="e.g. Aarav Sharma"
                   value={staffName}
                   onChange={(e) => setStaffName(e.target.value)}
                   required
@@ -277,15 +277,13 @@ export default function BlacklistSecurityHub({ watchlist, alerts, onRemoveBlackl
                       backgroundColor: '#ffffff'
                     }}
                   >
-                    <option value="Cardiology & Cardiac Surgery">Cardiology & Cardiac Surgery</option>
-                    <option value="Liver Transplantation">Liver Transplantation</option>
-                    <option value="Critical Care & ICU">Critical Care & ICU</option>
-                    <option value="Emergency Medicine">Emergency Medicine</option>
-                    <option value="Nursing Operations">Nursing Operations</option>
-                    <option value="OPD Wing">OPD Wing</option>
-                    <option value="Pathology & Lab">Pathology & Lab</option>
-                    <option value="Security & Surveillance">Security & Surveillance</option>
-                    <option value="Hospital Administration">Hospital Administration</option>
+                    <option value="Kitchen">Kitchen</option>
+                    <option value="Counter">Counter</option>
+                    <option value="Seating">Seating</option>
+                    <option value="Packaging">Packaging</option>
+                    <option value="Bakery Floor">Bakery Floor</option>
+                    <option value="Dispatch">Dispatch</option>
+                    <option value="Security">Security</option>
                     <option value="General Staff">General Staff</option>
                   </select>
                 </div>
@@ -297,7 +295,7 @@ export default function BlacklistSecurityHub({ watchlist, alerts, onRemoveBlackl
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Senior Consultant / Head Nurse / Floor Attendant"
+                  placeholder="e.g. Baker / Counter staff"
                   value={staffDesig}
                   onChange={(e) => setStaffDesig(e.target.value)}
                   style={{
@@ -318,7 +316,7 @@ export default function BlacklistSecurityHub({ watchlist, alerts, onRemoveBlackl
                   style={{
                     padding: '10px 24px',
                     borderRadius: '8px',
-                    backgroundColor: '#0284c7',
+                    backgroundColor: '#d45770',
                     color: '#ffffff',
                     border: 'none',
                     fontSize: '13px',
@@ -346,7 +344,7 @@ export default function BlacklistSecurityHub({ watchlist, alerts, onRemoveBlackl
             }}>
               {staffPhotoB64 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '110px', height: '110px', borderRadius: '14px', overflow: 'hidden', border: '2px solid #0284c7', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}>
+                  <div style={{ width: '110px', height: '110px', borderRadius: '14px', overflow: 'hidden', border: '2px solid #d45770', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}>
                     <img src={staffPhotoB64} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   </div>
                   <button
@@ -438,15 +436,15 @@ export default function BlacklistSecurityHub({ watchlist, alerts, onRemoveBlackl
                         </div>
                         <div>
                           <div style={{ fontWeight: '800', color: 'var(--text-main)', fontSize: '13px' }}>{item.name}</div>
-                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{item.reason || 'Hospital Staff'}</div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{item.reason || 'Bakery staff'}</div>
                         </div>
                       </div>
                     </td>
-                    <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontWeight: '700', color: '#0284c7' }}>
+                    <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontWeight: '700', color: '#d45770' }}>
                       {item.alias || item.id}
                     </td>
                     <td style={{ padding: '12px 16px', color: 'var(--text-main)', fontWeight: '600' }}>
-                      {item.category || 'Hospital Operations'}
+                      {item.category || 'Bakery'}
                     </td>
                     <td style={{ padding: '12px 16px', fontSize: '11px', color: 'var(--text-dim)' }}>
                       Enrolled: {formatAlertTime(item.enrolled_at)}

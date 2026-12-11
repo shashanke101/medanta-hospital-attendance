@@ -35,7 +35,7 @@ export default function App() {
   const [kpis, setKpis] = useState(null);
   const [cameras, setCameras] = useState([]);
   const [activeCamera, setActiveCamera] = useState('staff');
-  const [viewMode, setViewMode] = useState('grid');
+  const [viewMode, setViewMode] = useState('focus');
   const [selectedJourneyId, setSelectedJourneyId] = useState(null);
   const [trendRange, setTrendRange] = useState('today');
   const trendRangeRef = useRef('today');
@@ -490,7 +490,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: 'Vikramaditya Rao',
-          reason: 'Barred from OPD Premises (Past Disturbance)'
+          reason: 'Barred from the bakery (past disturbance)'
         })
       });
     } catch (e) {
@@ -548,10 +548,26 @@ export default function App() {
 
       {/* Main Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
-        <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{
+            width: '48px',
+            height: '48px',
+            borderRadius: '14px',
+            background: '#d45770',
+            color: '#fefefa',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontFamily: 'var(--font-display)',
+            fontSize: '26px',
+            fontWeight: 600,
+            flexShrink: 0
+          }}>H</div>
+          <div>
+          <div style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#d45770' }}>Fine Baking</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <h1 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
-              Medanta Hospital – Staff Attendance Tracking System
+            <h1 style={{ fontSize: '32px', fontWeight: '600', color: 'var(--text-main)', letterSpacing: '-0.02em', lineHeight: 1 }}>
+              Harley's
             </h1>
             <span style={{
               display: 'inline-flex',
@@ -584,8 +600,9 @@ export default function App() {
             </span>
           </div>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Multi-camera facial recognition staff attendance, automated employee identification, 30-day attendance statistics, and cross-camera movement intelligence.
+            Staff attendance · packaging check-in
           </p>
+          </div>
         </div>
 
         {/* Header Right Actions */}
@@ -610,7 +627,7 @@ export default function App() {
                 backgroundColor: 'transparent',
                 fontSize: '12px',
                 fontWeight: '700',
-                color: '#0284c7',
+                color: '#d45770',
                 cursor: 'pointer',
                 outline: 'none',
                 padding: '2px 0'

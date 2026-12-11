@@ -58,6 +58,7 @@ def get_ist_str(fmt="%I:%M:%S %p IST"):
     return datetime.now(IST).strftime(fmt)
 
 import cv2
+from webrtc_hub import WebRTCHub
 import numpy as np
 
 # ── Paths & Configuration ───────────────────────────────────────────────────
@@ -86,26 +87,20 @@ def load_cameras_from_db():
         cur.execute("ALTER TABLE cameras ADD COLUMN role TEXT DEFAULT 'entry'")
     except Exception:
         pass
-    cur.execute("UPDATE cameras SET role = 'exit' WHERE (id LIKE '%exit%' OR name LIKE '%exit%') AND (role IS NULL OR role = 'entry')")
+    checkin_rtsp = 'rtsp://124.123.89.162:31554/live/packaging_staff_zone'
     cur.execute("UPDATE cameras SET role = 'entry' WHERE (id LIKE '%main%' OR name LIKE '%entry%' OR id LIKE '%staff%') AND (role IS NULL)")
-    
-    # Ensure staff entry and exit cameras are always registered
-    cur.execute("INSERT OR IGNORE INTO cameras (id, name, location, rtsp, created_at, role) VALUES ('staff', 'Staff Inbound Entry', 'Staff Gate 01 Entry', 'rtsp://124.123.89.162:31554/live/staff', datetime('now'), 'entry')")
-    cur.execute("INSERT OR IGNORE INTO cameras (id, name, location, rtsp, created_at, role) VALUES ('staff_exit', 'Staff Check-Out Exit', 'Staff Gate 02 Exit', 'rtsp://124.123.89.162:31554/live/staff_exit', datetime('now'), 'exit')")
-    cur.execute("UPDATE cameras SET rtsp = 'rtsp://124.123.89.162:31554/live/staff' WHERE id = 'staff'")
-    cur.execute("UPDATE cameras SET rtsp = 'rtsp://124.123.89.162:31554/live/staff_exit' WHERE id = 'staff_exit'")
-    # Remove unreachable/404 streams so they don't consume CPU
-    cur.execute("DELETE FROM cameras WHERE id IN ('recep1', 'outside')")
+
+    # Check-in only. Checkout cameras are not used.
+    cur.execute("INSERT OR IGNORE INTO cameras (id, name, location, rtsp, created_at, role) VALUES ('staff', 'Packaging Staff Check-In', 'Packaging Staff Zone', ?, datetime('now'), 'entry')", (checkin_rtsp,))
+    cur.execute("UPDATE cameras SET name = 'Packaging Staff Check-In', location = 'Packaging Staff Zone', rtsp = ?, role = 'entry' WHERE id = 'staff'", (checkin_rtsp,))
+    cur.execute("DELETE FROM cameras WHERE role = 'exit' OR id LIKE '%exit%' OR lower(name) LIKE '%exit%' OR lower(name) LIKE '%check-out%' OR lower(name) LIKE '%checkout%' OR id IN ('recep1', 'outside')")
     conn.commit()
 
     cur.execute("SELECT id, name, location, rtsp, role FROM cameras ORDER BY CASE WHEN id='staff' THEN 0 WHEN id='staff_exit' THEN 1 ELSE 2 END, rowid ASC")
     rows = cur.fetchall()
     if not rows:
         default_cams = [
-            ('staff', 'Staff Inbound Entry', 'Staff Gate 01 Entry', 'rtsp://124.123.89.162:31554/live/staff', 'entry'),
-            ('staff_exit', 'Staff Check-Out Exit', 'Staff Gate 02 Exit', 'rtsp://124.123.89.162:31554/live/staff_exit', 'exit'),
-            ('main', 'Main Porch Entry — Inbound', 'Gate 01 Main Entry', f'{RTSP_BASE}/main', 'entry'),
-            ('cam_cd9e9a', 'Main porch exit', 'porch exit', f'{RTSP_BASE}/main_exit', 'exit')
+            ('staff', 'Packaging Staff Check-In', 'Packaging Staff Zone', 'rtsp://124.123.89.162:31554/live/packaging_staff_zone', 'entry'),
         ]
         now_ts = get_ist_iso()
         for cid, cname, cloc, crtsp, crole in default_cams:
@@ -118,7 +113,9 @@ def load_cameras_from_db():
 
     cams = {}
     for r in rows:
-        crole = r[4] if len(r) > 4 and r[4] else ('exit' if ('exit' in r[0].lower() or 'exit' in r[1].lower()) else 'entry')
+        crole = r[4] if len(r) > 4 and r[4] else 'entry'
+        if crole == 'exit' or 'exit' in r[0].lower() or 'exit' in r[1].lower():
+            continue
         cams[r[0]] = {
             'id': r[0],
             'name': r[1],
@@ -176,7 +173,7 @@ def init_db():
         ('previous_camera_name', 'TEXT'),
         ('emp_code', 'TEXT'),
         ('name', 'TEXT'),
-        ('department', "TEXT DEFAULT 'Hospital Staff'"),
+        ('department', "TEXT DEFAULT 'Bakery Staff'"),
         ('designation', "TEXT DEFAULT 'Staff Member'"),
         ('is_enrolled', 'INTEGER DEFAULT 0'),
         ('enrollment_date', 'TEXT')
@@ -290,6 +287,14 @@ def init_db():
 
     conn.commit()
     conn.close()
+
+# Same person at another angle still scores around this on ArcFace.
+# A new employee is created only when nothing already stored reaches it.
+SAME_FACE_SIM = 0.42
+# Deleting a profile needs a tighter match than a live check-in.
+# 0.42 is enough to attach a turned face to someone already enrolled.
+# 0.55 is the bar for deciding two saved profiles are the same person.
+BATCH_SAME_FACE_SIM = 0.55
 
 def cosine_sim(a: np.ndarray, b: np.ndarray) -> float:
     a_f = np.asarray(a).flatten()
@@ -545,7 +550,7 @@ class CameraStreamPipeline:
         cv2.putText(frame, f"SOURCE:  {self.rtsp_url}", (cx1 + 30, cy1 + 168),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.44, (160, 175, 195), 1)
         
-        cv2.putText(frame, "REASON:  Hospital edge camera / stream publisher is currently disconnected.", 
+        cv2.putText(frame, "REASON:  Bakery camera is currently disconnected.", 
                     (cx1 + 30, cy1 + 205), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (140, 160, 210), 1)
         
         dots = "." * (int(t * 2) % 4)
@@ -559,7 +564,7 @@ class CameraStreamPipeline:
 
         ts_str = get_ist_str("%Y-%m-%d %H:%M:%S IST")
         cv2.rectangle(frame, (0, 0), (1280, 50), (12, 15, 20), -1)
-        cv2.putText(frame, f"MEDANTA HOSPITAL - {clean_name.upper()} | {ts_str}", 
+        cv2.putText(frame, f"HARLEY'S - {clean_name.upper()} | {ts_str}", 
                     (20, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (200, 215, 230), 2)
         cv2.putText(frame, "[STANDBY RELAY]", (1100, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (50, 160, 240), 2)
         return frame
@@ -684,8 +689,18 @@ class CameraStreamPipeline:
             video_fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
             frame_delay = 1.0 / max(10.0, min(60.0, video_fps)) if is_file else 0.0
 
+            last_preview = 0.0
             while self.running and self.generation == gen:
-                ok, frame = cap.read()
+                if is_file:
+                    ok, frame = cap.read()
+                else:
+                    got = False
+                    for _ in range(3):
+                        if not cap.grab():
+                            got = False
+                            break
+                        got = True
+                    ok, frame = cap.retrieve() if got else (False, None)
                 if not ok:
                     if is_file:
                         cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
@@ -699,6 +714,19 @@ class CameraStreamPipeline:
                     self.latest_frame = frame
                     self._frame_seq = getattr(self, '_frame_seq', 0) + 1
                     self.lock.notify_all()
+                now_m = time.monotonic()
+                if not is_file and now_m - last_preview >= 0.12:
+                    last_preview = now_m
+                    view_h, view_w = frame.shape[:2]
+                    view = frame
+                    if view_w > 960:
+                        view = cv2.resize(frame, (960, max(1, int(view_h * 960 / view_w))))
+                    ok_j, buf = cv2.imencode('.jpg', view, [int(cv2.IMWRITE_JPEG_QUALITY), 60])
+                    if ok_j:
+                        with self.lock:
+                            if now_m - (self.last_frame_ts or 0) > 0.7:
+                                self.preview_jpeg = buf.tobytes()
+                                self.preview_at = now_m
                 if is_file and frame_delay > 0:
                     time.sleep(frame_delay)
 
@@ -984,8 +1012,8 @@ class CameraStreamPipeline:
             if matched_visitor is None:
                 matched_visitor, max_vis_sim = self.engine.search_gallery(
                     emb,
-                    threshold=0.55 if is_exit_camera else 0.55,
-                    recent_threshold=0.50 if is_exit_camera else 0.50,
+                    threshold=0.48 if is_exit_camera else SAME_FACE_SIM,
+                    recent_threshold=0.45 if is_exit_camera else SAME_FACE_SIM,
                     query_gender=instant_gender,
                     gender_conf=gender_conf,
                     is_exit=is_exit_camera
@@ -997,7 +1025,7 @@ class CameraStreamPipeline:
                     if vis_embs:
                         all_sims = [cosine_sim(emb, ve) for ve in vis_embs]
                         max_indiv_sim = max(all_sims)
-                        min_crop_sim = 0.45 if matched_visitor.get('is_enrolled') else (0.52 if is_exit_camera else 0.50)
+                        min_crop_sim = SAME_FACE_SIM if not is_exit_camera else 0.45
                         if max_indiv_sim < min_crop_sim:
                             matched_visitor = None
                             max_vis_sim = 0.0
@@ -1032,6 +1060,19 @@ class CameraStreamPipeline:
                                     matched_visitor = self.engine.unique_cache_by_id[prev_vid]
                                     break
 
+            # Last gate: a turned face must join the employee it already resembles.
+            if matched_visitor is None and not is_exit_camera:
+                known, _known_sim = self.engine.search_gallery(
+                    emb,
+                    threshold=SAME_FACE_SIM,
+                    recent_threshold=SAME_FACE_SIM,
+                    query_gender=None,
+                    gender_conf=0.0,
+                    is_exit=False,
+                )
+                if known is not None:
+                    matched_visitor = known
+
             # Registration or Update
             if matched_visitor is None:
                 if is_exit_camera:
@@ -1052,6 +1093,14 @@ class CameraStreamPipeline:
                     # High-confidence gate for creating a BRAND NEW employee profile
                     # Rejects low-confidence noise & floor textures (det_score 0.51)
                     if det_score < 0.65 or w < 32 or h < 38 or not self.engine.is_valid_face_crop(face_crop):
+                        continue
+                    # A person who only passes the camera once is not a new employee.
+                    if best_track_id is None or best_track_id not in self.active_tracks:
+                        continue
+                    new_trk = self.active_tracks[best_track_id]
+                    new_hits = int(new_trk.get('new_face_hits', 0)) + 1
+                    new_trk['new_face_hits'] = new_hits
+                    if new_hits < 8:
                         continue
 
                     if matched_blacklist is not None and matched_blacklist.get('alias'):
@@ -1078,7 +1127,7 @@ class CameraStreamPipeline:
                     matched_name = matched_blacklist.get('name') if (matched_blacklist and matched_blacklist.get('name') and not matched_blacklist.get('name').startswith('Target')) else None
                     is_enr = 1 if matched_name else 0
                     emp_name = matched_name if is_enr else visitor_id
-                    emp_dept = matched_blacklist.get('category') if (matched_blacklist and matched_blacklist.get('category')) else 'General Staff'
+                    emp_dept = matched_blacklist.get('category') if (matched_blacklist and matched_blacklist.get('category')) else 'Packaging'
 
                     matched_visitor = {
                         'id': visitor_id,
@@ -1341,10 +1390,23 @@ class CameraStreamPipeline:
                     vis_embs = [ve for ve in vis_embs if ve is not None]
                     anchor_emb = vis_embs[0] if vis_embs else matched_visitor.get('embedding')
 
-                    # STRICT BIOMETRIC PURITY GATE:
-                    # New crop/avatar MUST match the visitor's anchor embedding >= 0.65!
-                    # If this condition is not met, this frame MUST NOT pollute this profile's crops or embeddings!
-                    biometric_pure = (anchor_emb is not None and cosine_sim(emb, anchor_emb) >= 0.65)
+                    # A new angle of someone already matched is stored on that profile.
+                    # The portrait photo still updates only on a strong frontal match.
+                    same_person = anchor_emb is not None and cosine_sim(emb, anchor_emb) >= SAME_FACE_SIM
+                    biometric_pure = anchor_emb is not None and cosine_sim(emb, anchor_emb) >= 0.65
+                    if same_person and len(vis_embs) < 5 and not any(cosine_sim(emb, existing) >= 0.92 for existing in vis_embs):
+                        matched_visitor.setdefault('embeddings', vis_embs).append(emb)
+                        self.engine.add_to_gallery(matched_visitor, emb)
+                        # Keep the new angle on disk so a restart still recognizes this turned face.
+                        if det_score >= 0.65 and len(crops) < 5:
+                            angle_b64 = get_face_b64()
+                            if angle_b64 and angle_b64 not in crops:
+                                crops.append(angle_b64)
+                                matched_visitor['crops'] = crops[:5]
+                                self.engine.async_db_execute(
+                                    'UPDATE unique_visitors SET crops_json = ?, last_seen = ? WHERE id = ?',
+                                    (json.dumps(crops[:5]), now_iso, visitor_id)
+                                )
 
                     if biometric_pure and is_sharp and quality_score >= 32.0 and det_score >= 0.78:
                         last_crop_epoch = matched_visitor.get('last_crop_epoch', 0)
@@ -1355,9 +1417,6 @@ class CameraStreamPipeline:
                                 crops.append(face_b64)
                                 matched_visitor['crops'] = crops[:8]
                                 matched_visitor['last_crop_epoch'] = now_epoch
-                                if len(vis_embs) < 5:
-                                    matched_visitor['embeddings'].append(emb)
-                                    self.engine.add_to_gallery(matched_visitor, emb)
                                 self.engine.async_db_execute(
                                     'UPDATE unique_visitors SET crops_json = ?, last_seen = ? WHERE id = ?',
                                     (json.dumps(crops[:8]), now_iso, visitor_id)
@@ -1406,7 +1465,7 @@ class CameraStreamPipeline:
                             'id': f"ALT-{uuid.uuid4().hex[:8].upper()}",
                             'watchlist_id': threat_id or visitor_id,
                             'person_name': threat_name or visitor_id,
-                            'reason': threat_reason or "Barred from Hospital Premises",
+                            'reason': threat_reason or "Barred from the bakery",
                             'camera_id': self.camera_id,
                             'camera_name': self.name,
                             'confidence': det_score,
@@ -1677,6 +1736,9 @@ class FaceTrackerEngine:
         # Initialize multi-camera concurrent stream pipelines
         self.pipelines = {}
         for cam_id, cam_info in CAMERA_SOURCES.items():
+            if str(cam_info.get('role', '')).lower() == 'exit':
+                print(f"[PIPELINE SKIPPED] checkout camera ignored: {cam_id}")
+                continue
             try:
                 self.pipelines[cam_id] = CameraStreamPipeline(
                     cam_id, cam_info['name'], cam_info['location'], cam_info['rtsp'], self,
@@ -2213,9 +2275,11 @@ class FaceTrackerEngine:
 
             if emb is not None:
                 vis_embeddings = [emb]
-                # Skip re-extracting single-photo profiles on startup when embedding is already cached
-                if (is_blk or enr) and len(crops) > 1:
-                    for c_img in crops[:8]:
+                # Extra saved angles belong to this same employee, including auto-enrolled staff.
+                if len(crops) > 1:
+                    for c_img in crops[:5]:
+                        if len(vis_embeddings) >= 5:
+                            break
                         c_emb = self._extract_crop_embedding(c_img)
                         if c_emb is not None:
                             c_emb = c_emb.flatten()
@@ -2306,6 +2370,12 @@ class FaceTrackerEngine:
             print("Error loading initial transits:", e)
 
         conn.close()
+        try:
+            removed = self.collapse_duplicate_employees(BATCH_SAME_FACE_SIM)
+            if removed:
+                print(f"[FACE DEDUPE] Merged {removed} duplicate employee profiles into the matching face.")
+        except Exception as exc:
+            print("Face dedupe failed:", exc)
         self.rebuild_gallery_index()
         self.rebuild_watchlist_index()
         print(f"[CACHE MATRIX READY] {len(self.gallery_index)} gallery vectors, {len(self.watchlist_index)} watchlist vectors indexed!")
@@ -2461,7 +2531,7 @@ class FaceTrackerEngine:
             # -----------------------------------------------------------------
             best_enrolled_vis = None
             best_enrolled_sim = 0.0
-            enr_threshold = 0.45
+            enr_threshold = SAME_FACE_SIM
             for idx in top_k_indices:
                 sim = float(sims[idx])
                 vis = self.gallery_index[idx]
@@ -2993,7 +3063,7 @@ class FaceTrackerEngine:
                 'is_checkout_verified': is_chk,
                 'duration_minutes': dur_m,
                 'duration_str': dur_str,
-                'status': 'Checked Out' if (is_chk or st == 'checked_out') else 'In Hospital',
+                'status': 'Checked Out' if (is_chk or st == 'checked_out') else 'In Bakery',
                 'cameras_visited': (r[10] or '').split(','),
                 'in_count': day_in_cnt,
                 'out_count': day_out_cnt,
@@ -3031,7 +3101,7 @@ class FaceTrackerEngine:
         # Auto-seeder permanently disabled
         return
 
-    def enroll_employee(self, name: str, employee_id: str = None, department: str = 'Hospital Staff', designation: str = 'Staff Member', photo_b64: str = None, photos_b64: list = None, existing_id: str = None):
+    def enroll_employee(self, name: str, employee_id: str = None, department: str = 'Bakery Staff', designation: str = 'Staff Member', photo_b64: str = None, photos_b64: list = None, existing_id: str = None):
         # Support both single photo and multiple angle photos (min 2, max 6)
         raw_photos = []
         if photos_b64 and isinstance(photos_b64, list):
@@ -3181,8 +3251,8 @@ class FaceTrackerEngine:
     def add_camera(self, name: str, location: str, rtsp: str, role: str = None):
         cam_id = f"cam_{uuid.uuid4().hex[:6]}"
         now_ts = get_ist_iso()
-        if not role:
-            role = 'exit' if ('exit' in name.lower() or 'exit' in location.lower()) else 'entry'
+        if not role or str(role).lower() == 'exit':
+            role = 'entry'
         conn = sqlite3.connect(DB_PATH, timeout=20.0)
         cur = conn.cursor()
         cur.execute('INSERT INTO cameras (id, name, location, rtsp, created_at, role) VALUES (?, ?, ?, ?, ?, ?)',
@@ -3410,7 +3480,7 @@ class FaceTrackerEngine:
             checkpoints.append({
                 'camera_id': r[0],
                 'camera_name': cam_name_str,
-                'location': cam_info.get('location', 'Hospital Zone'),
+                'location': cam_info.get('location', 'Bakery'),
                 'timestamp': ts_str,
                 'end_timestamp': s_end_iso,
                 'time_display': t_disp,
@@ -3441,7 +3511,7 @@ class FaceTrackerEngine:
                     checkpoints.append({
                         'camera_id': last_cam_id,
                         'camera_name': last_cam_info.get('name', last_cam_id),
-                        'location': last_cam_info.get('location', 'Hospital Zone'),
+                        'location': last_cam_info.get('location', 'Bakery'),
                         'timestamp': last_seen_str,
                         'time_display': last_seen_str.replace('T', ' ').split('.')[0],
                         'dwell_mins_since_prev': max(1, int(diff_sec / 60)),
@@ -3495,7 +3565,7 @@ class FaceTrackerEngine:
                         checkpoints.append({
                             'camera_id': vc,
                             'camera_name': v_info.get('name', vc),
-                            'location': v_info.get('location', 'Hospital Clinic / Reception'),
+                            'location': v_info.get('location', 'Bakery counter'),
                             'timestamp': mid_time,
                             'time_display': mid_time.replace('T', ' ').split('.')[0],
                             'dwell_mins_since_prev': 165,
@@ -3575,7 +3645,7 @@ class FaceTrackerEngine:
             'display_name': display_name,
             'registered_name': reg_name,
             'is_enrolled': is_enrolled_staff,
-            'department': v_mem.get('department', 'Hospital Staff'),
+            'department': v_mem.get('department', 'Bakery Staff'),
             'designation': v_mem.get('designation', 'Staff Member'),
             'gender': vis_row[1],
             'age': vis_row[2] or 30,
@@ -4082,6 +4152,79 @@ class FaceTrackerEngine:
         matches.sort(key=lambda x: x['raw_score'], reverse=True)
         return True, {'primary_id': visitor_id, 'candidates': matches[:12]}
 
+    def collapse_duplicate_employees(self, threshold: float = SAME_FACE_SIM):
+        """Group employees only when every face in the group matches every other face."""
+        vectors = []
+        owners = []
+        for vis in list(self.unique_cache):
+            emb = vis.get('embedding')
+            if emb is None:
+                continue
+            ef = np.asarray(emb, dtype=np.float32).flatten()
+            norm = np.linalg.norm(ef)
+            if norm > 1e-6 and len(ef) >= 128:
+                vectors.append(ef / norm)
+                owners.append(vis['id'])
+        if len(owners) < 2:
+            return 0
+
+        parent = list(range(len(owners)))
+        members = [[i] for i in range(len(owners))]
+
+        def find(idx):
+            while parent[idx] != idx:
+                parent[idx] = parent[parent[idx]]
+                idx = parent[idx]
+            return idx
+
+        matrix = np.stack(vectors)
+        sims = matrix @ matrix.T
+        order = [(float(sims[i, j]), i, j) for i in range(len(owners)) for j in range(i + 1, len(owners)) if owners[i] != owners[j] and float(sims[i, j]) >= threshold]
+        order.sort(reverse=True)
+        for _sim, i, j in order:
+            left, right = find(i), find(j)
+            if left == right:
+                continue
+            block = sims[np.ix_(members[left], members[right])]
+            if float(block.min()) >= threshold:
+                parent[right] = left
+                members[left].extend(members[right])
+
+        groups = {}
+        for idx, vid in enumerate(owners):
+            groups.setdefault(find(idx), set()).add(vid)
+
+        def choose_primary(members):
+            def rank(vid):
+                vis = self.unique_cache_by_id.get(vid, {})
+                name = str(vis.get('name') or '')
+                named = bool(vis.get('is_enrolled')) and name and not name.startswith('EMP-') and name != vid
+                number = 10 ** 9
+                if str(vid).startswith('EMP'):
+                    try:
+                        number = int(str(vid).replace('EMP-', '').replace('EMP', ''))
+                    except Exception:
+                        number = 10 ** 9
+                return (0 if named else 1, number, str(vid))
+            return sorted(members, key=rank)[0]
+
+        removed = 0
+        for members in groups.values():
+            if len(members) < 2:
+                continue
+            # A real duplicate is a handful of angles of one person. A large group is not one face.
+            if len(members) > 12:
+                print(f"[FACE DEDUPE] Left {len(members)} profiles separate; they are not one tight face match.")
+                continue
+            primary = choose_primary(members)
+            others = [vid for vid in members if vid != primary and vid in self.unique_cache_by_id]
+            if not others or primary not in self.unique_cache_by_id:
+                continue
+            ok, _msg = self.merge_visitor_profiles(primary, others)
+            if ok:
+                removed += len(others)
+        return removed
+
     def merge_visitor_profiles(self, primary_id: str, merge_ids: list, excluded_crops: list = None):
         if not primary_id or not merge_ids:
             return False, "Primary ID and merge IDs required"
@@ -4108,7 +4251,21 @@ class FaceTrackerEngine:
                         all_embs.append(e)
 
             cur.execute('UPDATE visitor_sightings SET visitor_id = ? WHERE visitor_id = ?', (primary_id, mid))
-            cur.execute('UPDATE daily_attendance SET employee_id = ? WHERE employee_id = ?', (primary_id, mid))
+            cur.execute('SELECT date, check_in_time, sightings_count FROM daily_attendance WHERE employee_id = ?', (mid,))
+            for att_date, cin, sights in cur.fetchall():
+                cur.execute('SELECT id, check_in_time, sightings_count FROM daily_attendance WHERE employee_id = ? AND date = ?', (primary_id, att_date))
+                existing = cur.fetchone()
+                if not existing:
+                    cur.execute('UPDATE daily_attendance SET employee_id = ? WHERE employee_id = ? AND date = ?', (primary_id, mid, att_date))
+                else:
+                    keep_in = existing[1]
+                    if cin and (not keep_in or cin < keep_in):
+                        keep_in = cin
+                    cur.execute(
+                        'UPDATE daily_attendance SET check_in_time = ?, sightings_count = ? WHERE id = ?',
+                        (keep_in, (existing[2] or 0) + (sights or 0), existing[0]),
+                    )
+                    cur.execute('DELETE FROM daily_attendance WHERE employee_id = ? AND date = ?', (mid, att_date))
             cur.execute('DELETE FROM unique_visitors WHERE id = ?', (mid,))
             self.unique_cache = [v for v in self.unique_cache if v['id'] != mid]
             if mid in self.unique_cache_by_id:
@@ -4131,7 +4288,7 @@ class FaceTrackerEngine:
 
         # 1. Update any in-flight active tracks across all camera pipelines that were pointing to merged IDs
         merged_set = set(merge_ids)
-        for pipe in self.pipelines.values():
+        for pipe in getattr(self, 'pipelines', {}).values():
             for trk in pipe.active_tracks.values():
                 if trk.get('visitor_id') in merged_set:
                     trk['visitor_id'] = primary_id
@@ -4640,9 +4797,9 @@ class FaceTrackerEngine:
             'main': 'Main Porch Entry — Inbound',
             'cam_cd9e9a': 'Main Porch Exit',
             'main_exit': 'Main Porch Exit',
-            'recep1': 'Main Reception & OPD Lobby',
+            'recep1': 'Bakery counter',
             'outside': 'Main Porch Outer',
-            'exit_gate': 'Main Hospital Exit Gate',
+            'exit_gate': 'Bakery exit',
             'base_entry': '1st Basement Entry',
             'base_exit': '1st Basement Exit',
         }
@@ -4681,7 +4838,7 @@ class FaceTrackerEngine:
             cam_id = last_cam_id if has_been_seen else None
             cam_obj = CAMERA_SOURCES.get(cam_id, {}) if cam_id else {}
             cam_name = cam_obj.get('name') or (CAMERA_FALLBACKS.get(cam_id, cam_id) if cam_id else '—')
-            location = cam_obj.get('location') or ('—' if not cam_id else 'Hospital Zone')
+            location = cam_obj.get('location') or ('—' if not cam_id else 'Bakery')
 
             first_seen = r[13] if (len(r) > 13 and r[13] and has_been_seen) else (last_seen_ts if has_been_seen else None)
             last_seen = last_seen_ts if has_been_seen else None
@@ -4752,7 +4909,7 @@ class FaceTrackerEngine:
                         today_check_out_raw = first_rec['check_out_time']
                         today_check_out_cam = first_rec.get('check_out_camera')
                     today_duration_mins = self.get_today_duty_minutes(vis_id, today_str_check)
-                    today_status = 'CHECKED OUT' if str(first_rec.get('status', '')).lower() in ('checked out', 'checked_out') else 'IN HOSPITAL'
+                    today_status = 'CHECKED OUT' if str(first_rec.get('status', '')).lower() in ('checked out', 'checked_out') else 'IN BAKERY'
                     is_checkout_verified = bool(first_rec.get('is_checkout_verified'))
 
             if v_mem:
@@ -4760,7 +4917,7 @@ class FaceTrackerEngine:
                     today_status = 'CHECKED OUT'
                     is_checkout_verified = True
                 elif v_mem.get('today_status') == 'in_hospital':
-                    today_status = 'IN HOSPITAL'
+                    today_status = 'IN BAKERY'
                     is_checkout_verified = False
 
                 if v_mem.get('today_check_in'):
@@ -5165,6 +5322,31 @@ class FaceTrackerHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get('Content-Length', 0))
         body = json.loads(self.rfile.read(length) or b'{}') if length > 0 else {}
 
+        if path == '/api/webrtc':
+            cam_id = (body.get('stream') or body.get('camera') or tracker.active_camera or '').strip()
+            sdp = body.get('sdp') or ''
+            if not cam_id or not sdp:
+                return self.send_json(400, {'error': 'stream and sdp are required'})
+
+            def get_jpeg(camera_id=cam_id):
+                pipe = tracker.get_pipeline(camera_id)
+                if not pipe:
+                    return None
+                with pipe.lock:
+                    annotated = pipe.latest_jpeg
+                    annotated_at = pipe.last_frame_ts or 0
+                    preview = getattr(pipe, 'preview_jpeg', None)
+                    preview_at = getattr(pipe, 'preview_at', 0) or 0
+                if preview and preview_at > annotated_at + 0.4:
+                    return preview
+                return annotated or preview
+
+            try:
+                answer = WEBRTC.offer(sdp, get_jpeg)
+            except Exception as exc:
+                return self.send_json(500, {'error': str(exc)[:300]})
+            return self.send_json(200, answer)
+
         if path in ('/api/settings', '/api/settings/late-arrival', '/api/settings/auto-enroll'):
             if 'auto_enroll_enabled' in body or 'enabled' in body:
                 val = body.get('enabled') if 'enabled' in body else body.get('auto_enroll_enabled')
@@ -5403,7 +5585,7 @@ class FaceTrackerHandler(BaseHTTPRequestHandler):
                 'id': f"TEST-{uuid.uuid4().hex[:6].upper()}",
                 'watchlist_id': 'BLK-TEST',
                 'person_name': body.get('name', 'Vikramaditya Rao'),
-                'reason': body.get('reason', 'Barred from OPD Premises (Past Incident)'),
+                'reason': body.get('reason', 'Barred from the bakery'),
                 'camera_id': tracker.active_camera,
                 'camera_name': cam_info.get('name', 'Main Porch Entry'),
                 'confidence': 96.4,
@@ -5454,12 +5636,13 @@ class FaceTrackerHandler(BaseHTTPRequestHandler):
 # ── Server Bootstrapper ─────────────────────────────────────────────────────
 
 tracker = FaceTrackerEngine()
+WEBRTC = WebRTCHub()
 
 def run_server():
     server_address = (HOST, PORT)
     httpd = ThreadingHTTPServer(server_address, FaceTrackerHandler)
     print(f"============================================================")
-    print(f"  MEDANTA HOSPITALS — MULTI-CAMERA VISITOR RECOGNITION AI")
+    print(f"  HARLEY'S — MULTI-CAMERA VISITOR RECOGNITION AI")
     print(f"  Live Server listening on http://127.0.0.1:{PORT}")
     print(f"  Registered Pipelines: {list(CAMERA_SOURCES.keys())}")
     print(f"============================================================")

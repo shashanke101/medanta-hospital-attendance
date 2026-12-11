@@ -56,13 +56,13 @@ export default function RecentVisitorsGrid({
   const [namingModalOpen, setNamingModalOpen] = useState(false);
   const [targetStaff, setTargetStaff] = useState(null);
   const [newName, setNewName] = useState('');
-  const [newDept, setNewDept] = useState('Cardiology & Cardiac Surgery');
+  const [newDept, setNewDept] = useState('Packaging');
   const [newDesig, setNewDesig] = useState('Consultant');
   const [submittingName, setSubmittingName] = useState(false);
 
   // Blacklist modal state
   const [modalVisitor, setModalVisitor] = useState(null);
-  const [blacklistReason, setBlacklistReason] = useState('Past disturbance at hospital OPD');
+  const [blacklistReason, setBlacklistReason] = useState('Past disturbance at the bakery');
   const [submittingBlacklist, setSubmittingBlacklist] = useState(false);
 
   // Toast Action Notice
@@ -133,7 +133,7 @@ export default function RecentVisitorsGrid({
     e.stopPropagation();
     setTargetStaff(vis);
     setNewName(vis.registered_name || (vis.name && !vis.name.startsWith('EMP-') ? vis.name : ''));
-    setNewDept(vis.department || 'Cardiology & Cardiac Surgery');
+    setNewDept(vis.department || 'Packaging');
     setNewDesig(vis.designation || 'Staff Member');
     setNamingModalOpen(true);
   };
@@ -253,7 +253,7 @@ export default function RecentVisitorsGrid({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span>Hospital Staff Attendance & Biometric Directory</span>
+            <span>Staff attendance directory</span>
             <span style={{ fontSize: '11px', fontWeight: '700', padding: '2px 8px', borderRadius: '9999px', backgroundColor: '#e0f2fe', color: '#0369a1' }}>
               Multi-Camera Cross Identification
             </span>
@@ -328,7 +328,7 @@ export default function RecentVisitorsGrid({
                   border: 'none',
                   cursor: 'pointer',
                   backgroundColor: attendanceFilter === btn.id ? '#ffffff' : 'transparent',
-                  color: attendanceFilter === btn.id ? '#0284c7' : 'var(--text-muted)',
+                  color: attendanceFilter === btn.id ? '#d45770' : 'var(--text-muted)',
                   boxShadow: attendanceFilter === btn.id ? '0 1px 2px rgba(0,0,0,0.08)' : 'none'
                 }}
               >
@@ -376,7 +376,7 @@ export default function RecentVisitorsGrid({
               cardBg = '#fff1f2';
               cardHeaderStripe = '#ef4444';
             } else if (isSelected) {
-              cardBorder = '2px solid #0284c7';
+              cardBorder = '2px solid #d45770';
               cardBg = '#f0f9ff';
             }
 
@@ -408,7 +408,7 @@ export default function RecentVisitorsGrid({
                         checked={isSelected}
                         onChange={(e) => handleToggleSelectProfile(vis.id, e)}
                         title="Select for batch merge"
-                        style={{ marginTop: '4px', width: '16px', height: '16px', accentColor: '#0284c7', cursor: 'pointer' }}
+                        style={{ marginTop: '4px', width: '16px', height: '16px', accentColor: '#d45770', cursor: 'pointer' }}
                       />
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
@@ -497,7 +497,7 @@ export default function RecentVisitorsGrid({
                         <div style={{
                           width: '100%',
                           height: '100%',
-                          backgroundColor: isEnrolled ? '#0284c7' : '#64748b',
+                          backgroundColor: isEnrolled ? '#d45770' : '#64748b',
                           color: '#ffffff',
                           fontWeight: '800',
                           fontSize: '22px',
@@ -521,7 +521,7 @@ export default function RecentVisitorsGrid({
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <span style={{ color: 'var(--text-muted)' }}>Final Check-Out:</span>
                         <strong style={{ color: isCheckedOut ? '#059669' : '#b45309', fontFamily: 'var(--font-mono)' }}>
-                          {vis.today_check_out || 'Inside Hospital'}
+                          {vis.today_check_out || 'Inside the bakery'}
                         </strong>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -545,7 +545,7 @@ export default function RecentVisitorsGrid({
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px' }}>
                       <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>30-Day Attendance:</span>
-                      <strong style={{ color: '#0284c7' }}>
+                      <strong style={{ color: '#d45770' }}>
                         {stats30.days_present ?? 22} / 30 Days ({stats30.attendance_pct ?? 73.3}%)
                       </strong>
                     </div>
@@ -555,13 +555,13 @@ export default function RecentVisitorsGrid({
                       <div style={{
                         height: '100%',
                         width: `${Math.min(100, stats30.attendance_pct || 75)}%`,
-                        backgroundColor: '#0284c7',
+                        backgroundColor: '#d45770',
                         borderRadius: '9999px'
                       }} />
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '10px', color: 'var(--text-dim)', marginTop: '2px' }}>
-                      <span>Avg Hospital Hours: <strong>{stats30.avg_daily_time_str || '8h 15m'} / day</strong></span>
+                      <span>Avg bakery hours: <strong>{stats30.avg_daily_time_str || '8h 15m'} / day</strong></span>
                       <span>Total: <strong>{stats30.total_time_hours ?? 180}h</strong></span>
                     </div>
                   </div>
@@ -575,7 +575,7 @@ export default function RecentVisitorsGrid({
                         flex: 1,
                         padding: '7px 10px',
                         borderRadius: '7px',
-                        backgroundColor: '#0284c7',
+                        backgroundColor: '#d45770',
                         color: '#ffffff',
                         border: 'none',
                         fontSize: '11px',
@@ -665,7 +665,7 @@ export default function RecentVisitorsGrid({
               Enroll / Name Staff Member ({targetStaff.id})
             </h3>
             <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-              Assign a registered name and hospital department to this person. Once enrolled, their name will appear on all camera feeds and attendance reports.
+              Assign a name and bakery team to this person. Once enrolled, their name will appear on the cameras and the attendance list.
             </p>
 
             <form onSubmit={handleSaveNamingSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -675,7 +675,7 @@ export default function RecentVisitorsGrid({
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Dr. Rajesh Gupta / Nurse Sunita"
+                  placeholder="e.g. Aarav Sharma"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   required
@@ -692,7 +692,7 @@ export default function RecentVisitorsGrid({
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '4px' }}>
-                  Hospital Department
+                  Bakery team
                 </label>
                 <select
                   value={newDept}
@@ -707,15 +707,13 @@ export default function RecentVisitorsGrid({
                     backgroundColor: '#ffffff'
                   }}
                 >
-                  <option value="Cardiology & Cardiac Surgery">Cardiology & Cardiac Surgery</option>
-                  <option value="Liver Transplantation">Liver Transplantation</option>
-                  <option value="Critical Care & ICU">Critical Care & ICU</option>
-                  <option value="Emergency Medicine">Emergency Medicine</option>
-                  <option value="Nursing Operations">Nursing Operations</option>
-                  <option value="OPD Wing">OPD Wing</option>
-                  <option value="Pathology & Lab">Pathology & Lab</option>
-                  <option value="Security & Surveillance">Security & Surveillance</option>
-                  <option value="Hospital Administration">Hospital Administration</option>
+                  <option value="Kitchen">Kitchen</option>
+                  <option value="Counter">Counter</option>
+                  <option value="Seating">Seating</option>
+                  <option value="Packaging">Packaging</option>
+                  <option value="Bakery Floor">Bakery Floor</option>
+                  <option value="Dispatch">Dispatch</option>
+                  <option value="Security">Security</option>
                   <option value="General Staff">General Staff</option>
                 </select>
               </div>
@@ -726,7 +724,7 @@ export default function RecentVisitorsGrid({
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Senior Consultant / Staff Nurse"
+                  placeholder="e.g. Baker / Counter staff"
                   value={newDesig}
                   onChange={(e) => setNewDesig(e.target.value)}
                   style={{
@@ -763,7 +761,7 @@ export default function RecentVisitorsGrid({
                   style={{
                     padding: '8px 18px',
                     borderRadius: '8px',
-                    backgroundColor: '#0284c7',
+                    backgroundColor: '#d45770',
                     border: 'none',
                     color: '#ffffff',
                     fontSize: '12px',
@@ -835,7 +833,7 @@ export default function RecentVisitorsGrid({
                           onChange={() => {
                             setSelectedCandidateIds(prev => prev.includes(cand.id) ? prev.filter(x => x !== cand.id) : [...prev, cand.id]);
                           }}
-                          style={{ accentColor: '#0284c7', width: '16px', height: '16px' }}
+                          style={{ accentColor: '#d45770', width: '16px', height: '16px' }}
                         />
                         <div style={{ width: '40px', height: '40px', borderRadius: '6px', overflow: 'hidden', backgroundColor: '#e2e8f0' }}>
                           {cand.photo_b64 && <img src={cand.photo_b64} alt="Cand" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
@@ -853,7 +851,7 @@ export default function RecentVisitorsGrid({
 
             <div style={{ padding: '14px 24px', borderTop: '1px solid var(--border-light)', display: 'flex', justifyContent: 'flex-end', gap: '10px', backgroundColor: '#f8fafc' }}>
               <button onClick={() => setSimilarityWorkspaceOpen(false)} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-light)', backgroundColor: '#ffffff', cursor: 'pointer' }}>Cancel</button>
-              <button onClick={handleConfirmSimilarMerge} disabled={selectedCandidateIds.length === 0} style={{ padding: '8px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#0284c7', color: '#ffffff', fontWeight: '700', cursor: 'pointer' }}>Confirm & Merge Profiles</button>
+              <button onClick={handleConfirmSimilarMerge} disabled={selectedCandidateIds.length === 0} style={{ padding: '8px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#d45770', color: '#ffffff', fontWeight: '700', cursor: 'pointer' }}>Confirm & Merge Profiles</button>
             </div>
           </div>
         </div>

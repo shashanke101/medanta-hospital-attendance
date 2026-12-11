@@ -291,7 +291,7 @@ export default function DepartmentAttendanceCard({ period = 'today' }) {
             <tfoot>
               <tr style={{ backgroundColor: '#f8fafc', borderTop: '2px solid #e2e8f0' }}>
                 <td style={{ padding: '12px 16px', fontSize: '13px', fontWeight: '800', color: '#0f172a' }}>
-                  Total Hospital Staff
+                  Total staff
                 </td>
                 <td style={{ padding: '12px 16px', fontSize: '13px', fontWeight: '800', color: '#0f172a', textAlign: 'center' }}>
                   {totalEnrolled.toLocaleString()}

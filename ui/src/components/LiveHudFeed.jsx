@@ -1,5 +1,52 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { playTacticalChime } from '../utils/alertSound';
+
+function LiveVideo({ cameraId, style }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!cameraId) return undefined;
+    let pc;
+    let closed = false;
+    const start = async () => {
+      pc = new RTCPeerConnection({ iceServers: [] });
+      pc.addTransceiver('video', { direction: 'recvonly' });
+      pc.ontrack = (event) => {
+        const el = ref.current;
+        if (!el) return;
+        el.srcObject = event.streams[0];
+        el.play().catch(() => {});
+      };
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await new Promise((resolve) => {
+        if (pc.iceGatheringState === 'complete') return resolve();
+        const done = () => {
+          if (pc.iceGatheringState === 'complete') {
+            pc.removeEventListener('icegatheringstatechange', done);
+            resolve();
+          }
+        };
+        pc.addEventListener('icegatheringstatechange', done);
+        setTimeout(resolve, 1500);
+      });
+      if (closed) return;
+      const res = await fetch('/api/webrtc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sdp: pc.localDescription.sdp, type: 'offer', stream: cameraId }),
+      });
+      const answer = await res.json();
+      if (closed || !res.ok || !answer.sdp) return;
+      await pc.setRemoteDescription(answer);
+    };
+    start().catch(() => {});
+    return () => {
+      closed = true;
+      if (pc) pc.close();
+    };
+  }, [cameraId]);
+  return <video ref={ref} autoPlay muted playsInline style={style} />;
+}
 
 function CameraFormModal({
   isOpen,
@@ -51,7 +98,7 @@ function CameraFormModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '20px' }}>{isEdit ? '✏️' : '📹'}</span>
             <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
-              {isEdit ? 'Edit Camera Checkpoint' : 'Add New Hospital Camera Checkpoint'}
+              {isEdit ? 'Edit Camera' : 'Add a bakery camera'}
             </h3>
           </div>
           <button
@@ -133,14 +180,12 @@ function CameraFormModal({
                 boxSizing: 'border-box'
               }}
             >
-              <option value="entry">Inbound Entry (Daily Check-In & Entry Attendance)</option>
-              <option value="internal">Inwards / Perimeter (Transit & Sighting Tracking)</option>
-              <option value="exit">Check-Out Exit (Daily Check-Out & Departure Attendance)</option>
+              <option value="entry">Check-In (Daily attendance)</option>
+              <option value="internal">Floor camera (sightings only)</option>
             </select>
             <span style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'block' }}>
-              {camRole === 'entry' && '🟢 Inbound entry: Updates employee check-in time and logs checkpoint in journey.'}
-              {camRole === 'internal' && '🔵 Inwards / perimeter: Updates the latest spotted snapshot in journey log without altering check-in/out.'}
-              {camRole === 'exit' && '🟠 Check-out exit: Updates employee check-out time, calculates duty duration, and logs in journey.'}
+              {camRole === 'entry' && 'Check-in camera: records arrival and keeps the employee on shift.'}
+              {camRole !== 'entry' && 'Floor camera: logs a sighting. Checkout is not used.'}
             </span>
           </div>
 
@@ -150,7 +195,7 @@ function CameraFormModal({
               <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155' }}>
                 RTSP Stream URL:
               </label>
-              <span style={{ fontSize: '11px', color: '#0284c7', fontWeight: '600' }}>
+              <span style={{ fontSize: '11px', color: '#d45770', fontWeight: '600' }}>
                 Port: 31554 / 40001
               </span>
             </div>
@@ -226,7 +271,7 @@ function CameraFormModal({
                 style={{
                   padding: '8px 18px',
                   borderRadius: '8px',
-                  backgroundColor: isEdit ? '#0f766e' : '#0284c7',
+                  backgroundColor: isEdit ? '#0f766e' : '#d45770',
                   border: 'none',
                   color: '#ffffff',
                   fontSize: '12px',
@@ -254,13 +299,13 @@ export default function LiveHudFeed({
   fps,
   isRtspConnected,
   onOpenJourney,
-  viewMode = 'grid',
+  viewMode = 'focus',
   onViewModeChange,
   onDataRefresh,
   watchlistCount = 0,
   onOpenWatchlist
 }) {
-  const [internalViewMode, setInternalViewMode] = useState(viewMode || 'grid');
+  const [internalViewMode, setInternalViewMode] = useState(viewMode || 'focus');
   const currentViewMode = onViewModeChange ? viewMode : internalViewMode;
 
   const handleModeChange = (mode) => {
@@ -559,7 +604,7 @@ export default function LiveHudFeed({
         const res = await onEditCamera({
           id: editCamId,
           name: editCamName.trim(),
-          location: editCamLocation.trim() || 'Hospital Zone',
+          location: editCamLocation.trim() || 'Bakery',
           rtsp: editCamRtsp.trim(),
           role: editCamRole
         });
@@ -586,13 +631,13 @@ export default function LiveHudFeed({
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <div>
             <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span>Live Multi-Camera Staff Attendance & Recognition Grid</span>
+              <span>Packaging staff check-in</span>
               <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '9999px', backgroundColor: '#ecfdf5', color: '#059669', fontWeight: '700' }}>
                 • {cameras.length} CHANNELS
               </span>
             </h2>
             <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '3px 0 0 0' }}>
-              Continuous facial feature extraction, cross-camera transit audit & blacklisted threat screening
+              Live face check-in for the packaging staff zone
             </p>
           </div>
 
@@ -627,7 +672,7 @@ export default function LiveHudFeed({
                 gap: '5px'
               }}
             >
-              <span>⊞</span> Grid (Dual-Cam)
+              <span>⊞</span> Live
             </button>
             <button
               type="button"
@@ -680,7 +725,7 @@ export default function LiveHudFeed({
             style={{
               padding: '6px 12px',
               borderRadius: '8px',
-              backgroundColor: '#0284c7',
+              backgroundColor: '#d45770',
               color: '#ffffff',
               fontSize: '12px',
               fontWeight: '700',
@@ -931,8 +976,8 @@ export default function LiveHudFeed({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', backgroundColor: '#0284c7', color: '#ffffff', fontWeight: '800' }}>
-                  SLOT 1 • INBOUND
+                <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', backgroundColor: '#d45770', color: '#ffffff', fontWeight: '800' }}>
+                  CHECK-IN
                 </span>
                 <select
                   value={slot1Camera}
@@ -1037,14 +1082,9 @@ export default function LiveHudFeed({
               onClick={(e) => handleFeedClick(e, slot1Camera)}
               title={quickBlacklistMode ? "Click directly on any face in the feed to toggle blacklist" : ""}
             >
-              <img
-                src={`/api/stream/feed?camera=${encodeURIComponent(slot1Camera)}&hud=${hudEnabled ? 1 : 0}&t=${streamKey}`}
-                alt={slot1Obj.name}
+              <LiveVideo
+                cameraId={slot1Camera}
                 style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', pointerEvents: 'none' }}
-                onError={(e) => {
-                  e.target.style.display = 'none';
-                  e.target.nextSibling.style.display = 'flex';
-                }}
               />
               {clickEffect && clickEffect.camId === slot1Camera && (
                 <div
@@ -1114,7 +1154,7 @@ export default function LiveHudFeed({
             </div>
           </div>
 
-          {/* SLOT 2: EXIT CAMERA */}
+          {false && (
           <div
             style={{
               display: 'flex',
@@ -1245,14 +1285,9 @@ export default function LiveHudFeed({
               onClick={(e) => handleFeedClick(e, slot2Camera)}
               title={quickBlacklistMode ? "Click directly on any face in the feed to toggle blacklist" : ""}
             >
-              <img
-                src={`/api/stream/feed?camera=${encodeURIComponent(slot2Camera)}&hud=${hudEnabled ? 1 : 0}&t=${streamKey}`}
-                alt={slot2Obj.name}
+              <LiveVideo
+                cameraId={slot2Camera}
                 style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', pointerEvents: 'none' }}
-                onError={(e) => {
-                  e.target.style.display = 'none';
-                  e.target.nextSibling.style.display = 'flex';
-                }}
               />
               {clickEffect && clickEffect.camId === slot2Camera && (
                 <div
@@ -1321,6 +1356,7 @@ export default function LiveHudFeed({
               </div>
             </div>
           </div>
+          )}
         </div>
       ) : (
         /* SINGLE FOCUS CAMERA VIEW */
@@ -1350,7 +1386,7 @@ export default function LiveHudFeed({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '4px', backgroundColor: '#0284c7', color: '#ffffff', fontWeight: '800' }}>
+              <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '4px', backgroundColor: '#d45770', color: '#ffffff', fontWeight: '800' }}>
                 FOCUS VIEW
               </span>
               <select
@@ -1462,14 +1498,9 @@ export default function LiveHudFeed({
             onClick={(e) => handleFeedClick(e, activeCamera)}
             title={quickBlacklistMode ? "Click directly on any face in the feed to toggle blacklist" : ""}
           >
-            <img
-              src={`/api/stream/feed?camera=${encodeURIComponent(activeCamera)}&hud=${hudEnabled ? 1 : 0}&t=${streamKey}`}
-              alt={focusCamObj.name}
+            <LiveVideo
+              cameraId={activeCamera}
               style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', pointerEvents: 'none' }}
-              onError={(e) => {
-                e.target.style.display = 'none';
-                e.target.nextSibling.style.display = 'flex';
-              }}
             />
             {clickEffect && clickEffect.camId === activeCamera && (
               <div
@@ -1613,7 +1644,7 @@ export default function LiveHudFeed({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
               <div>
                 <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  📹 Registered Hospital Cameras ({cameras.length})
+                  Registered cameras ({cameras.length})
                 </h3>
                 <p style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 0 0' }}>
                   Manage, edit details, or configure RTSP feeds and attendance roles for each checkpoint.
@@ -1636,7 +1667,7 @@ export default function LiveHudFeed({
                   const isExit = roleNormalized === 'exit';
                   const roleBadgeBg = isEntry ? '#ecfdf5' : isExit ? '#f5f3ff' : '#f1f5f9';
                   const roleBadgeColor = isEntry ? '#059669' : isExit ? '#7c3aed' : '#475569';
-                  const roleLabel = isEntry ? '🟢 Inbound Entry' : isExit ? '🟠 Check-Out Exit' : '🔵 Inwards / Perimeter';
+                  const roleLabel = isExit ? 'Ignored' : 'Check-in';
 
                   return (
                     <div
@@ -1755,7 +1786,7 @@ export default function LiveHudFeed({
                 style={{
                   padding: '7px 14px',
                   borderRadius: '8px',
-                  backgroundColor: '#0284c7',
+                  backgroundColor: '#d45770',
                   border: 'none',
                   color: '#ffffff',
                   fontSize: '12px',

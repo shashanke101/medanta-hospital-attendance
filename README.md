@@ -1,23 +1,23 @@
-# Medanta Hospital - Staff Attendance Tracking System
+# Harley's - Staff Attendance Tracking System
 
-> Multi-camera biometric facial recognition and automated hospital staff attendance platform. Provides automated employee identification (`EMP-XX`), cross-camera journey tracking, entry/exit timestamping, verified check-out detection, and 30-day attendance statistics with duty time analytics.
+> Face recognition and staff attendance for Harley's bakery. Identifies employees (`EMP-XX`), tracks them across cameras, and records check-in, check-out, and time on site.
 
 ---
 
 ## 🚀 Key Features
 - **Employee Identification**: 
-  - Automatically identifies registered staff members by their enrolled name and department (e.g. `Dr. Naresh Trehan`, `Sister Sunita Sharma`).
+  - Identifies registered staff by their enrolled name and team (for example, a baker or counter staff).
   - Automatically assigns standard employee identifiers (`EMP-01`, `EMP-02`, etc.) to newly detected, unenrolled individuals.
-  - Ensures each person retains the exact same employee ID across all connected hospital cameras.
+  - Keeps the same employee ID on every bakery camera.
 - **Cross-Camera Person Tracking**:
-  - Re-identifies the same staff member as they transit between entry porches, reception lobbies, OPD clinics, and exit checkpoints.
+  - Recognizes the same person between the packaging check-in and the other bakery cameras.
   - Maintains complete multi-camera passage trajectories without creating duplicate employee records.
 - **Staff Attendance Tracking**:
   - Automatically logs employee check-in timestamps upon detection at entry cameras (`role: 'entry'`).
   - Monitors intermediate department and corridor transits (`role: 'internal'`).
   - When an employee is detected at the check-out camera (`role: 'exit'`), that timestamp is officially recorded as their final attendance time for the day (`is_checkout_verified: true`, `status: 'checked_out'`).
 - **30-Day Attendance Statistics**:
-  - Comprehensive 30-day attendance metrics: total days present, total hospital duty hours, and average daily presence time.
+  - 30-day attendance: days present, hours at the bakery, and average daily time.
   - Daily attendance shift records showing check-in time, check-out time, shift duration, verified checkout status, and cameras visited.
 - **Staff Management & Dashboard**:
   - Interactive Staff Attendance & Biometric Directory.
@@ -95,8 +95,8 @@ http://localhost:8198
 | `staff_exit` | Staff Check-Out Exit | `rtsp://124.123.89.162:31554/live/staff_exit` | **Exit** (Attendance Check-Out Verified) |
 | `main` | Main Porch Entry — Inbound | `rtsp://124.123.89.162:31554/live/main` | **Entry** (Visitor / Staff Check-In) |
 | `cam_cd9e9a` | Main Porch Exit | `rtsp://124.123.89.162:31554/live/main_exit` | **Exit** (Check-Out Verified) |
-| `recep1` | Main Reception & OPD Lobby | `rtsp://124.123.89.162:31554/live/recep1` | **Internal** (Department Transit) |
-| `outside` | Hospital Outside Perimeter / Gates | `rtsp://124.123.89.162:31554/live/outside` | **Perimeter** (Outer Gate) |
+| `recep1` | Bakery counter | `rtsp://124.123.89.162:31554/live/recep1` | **Internal** |
+| `outside` | Outside the bakery | `rtsp://124.123.89.162:31554/live/outside` | **Perimeter** |
 
 ---
 
@@ -104,7 +104,7 @@ http://localhost:8198
 
 | Endpoint | Method | Description |
 | :--- | :--- | :--- |
-| `/api/kpis?period=30d` | GET | Staff attendance KPIs (total present today, currently in hospital, checked out, 30-day avg daily time) |
+| `/api/kpis?period=30d` | GET | Staff attendance (present today, in the bakery, checked out, 30-day average time) |
 | `/api/employees` | GET | List of all employees with today's status, check-in/out times, and 30-day attendance metrics |
 | `/api/employees/journey?visitor_id=EMP-01` | GET | Full multi-camera journey timeline and checkpoints for an employee |
 | `/api/employees/attendance-history?employee_id=EMP-01` | GET | Detailed 30-day daily attendance records and average daily duty time |

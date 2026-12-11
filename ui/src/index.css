@@ -1,26 +1,29 @@
 :root {
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Poppins', Lato, system-ui, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-mono: 'Poppins', ui-monospace, monospace;
 
-  --bg-app: #f8fafc;
-  --bg-card: #ffffff;
-  --border-light: #e2e8f0;
-  --border-subtle: #f1f5f9;
+  --bg-app: #f7f1ee;
+  --bg-card: #fefefa;
+  --border-light: #eadfd9;
+  --border-subtle: #f6f1ee;
 
-  --text-main: #0f172a;
-  --text-muted: #64748b;
-  --text-dim: #94a3b8;
+  --text-main: #221f1f;
+  --text-muted: #4a4a4a;
+  --text-dim: #8a7e7e;
 
-  --primary: #0284c7;
-  --primary-light: #e0f2fe;
-  --teal: #0f766e;
-  --teal-light: #ccfbf1;
-  --emerald: #059669;
-  --emerald-light: #d1fae5;
-  --rose: #e11d48;
-  --rose-light: #ffe4e6;
-  --amber: #d97706;
-  --amber-light: #fef3c7;
+  --primary: #d45770;
+  --primary-light: #f5d1d8;
+  --teal: #9a3148;
+  --teal-light: #f5d1d8;
+  --emerald: #2f7d4a;
+  --emerald-light: #e5f4ea;
+  --rose: #d45770;
+  --rose-light: #f5d1d8;
+  --amber: #a15c2a;
+  --amber-light: #f8ead7;
+  --ink: #221f1f;
+  --cream: #fefefa;
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -38,10 +41,18 @@
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--bg-app);
+  background: #f7f1ee;
+  background-image:
+    radial-gradient(900px 420px at 100% -8%, rgba(212, 87, 112, 0.14), transparent 60%),
+    radial-gradient(700px 360px at -10% 0%, rgba(203, 235, 242, 0.55), transparent 55%);
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+}
+
+h1, h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 button {

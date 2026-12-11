@@ -77,7 +77,7 @@ for idx, (vid, current_name, current_dept, current_desig) in enumerate(visitors)
     updated_count += 1
 
 conn.commit()
-print(f"Successfully updated {updated_count} employees with diverse Medanta departments!")
+print(f"Successfully updated {updated_count} employees with diverse Harley's departments!")
 
 cur.execute("SELECT department, count(*) FROM unique_visitors GROUP BY department")
 for row in cur.fetchall():
