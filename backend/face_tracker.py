@@ -255,7 +255,7 @@ def init_db():
             check_out_camera TEXT,
             check_out_camera_name TEXT,
             duration_minutes INTEGER DEFAULT 0,
-            status TEXT DEFAULT 'in_hospital',
+            status TEXT DEFAULT 'in_bakery',
             is_checkout_verified INTEGER DEFAULT 0,
             sightings_count INTEGER DEFAULT 1,
             cameras_visited TEXT,
@@ -1034,7 +1034,7 @@ class CameraStreamPipeline:
             if is_exit_camera and matched_visitor is not None:
                 # If auto-enrolled visitor (not staff), require they were active today
                 if not matched_visitor.get('is_enrolled'):
-                    if matched_visitor.get('today_status') != 'in_hospital' and not matched_visitor.get('today_check_in'):
+                    if matched_visitor.get('today_status') != 'in_bakery' and not matched_visitor.get('today_check_in'):
                         matched_visitor = None
                 if matched_visitor is not None and best_track_id is not None:
                     trk = self.active_tracks[best_track_id]
@@ -2123,7 +2123,7 @@ class FaceTrackerEngine:
 
                 is_masked = (mask_r >= 0.22)
                 if is_masked:
-                    # In hospital CCTV, surgical masks occlude mouth/chin leading face models to default to male.
+                    # A face mask can hide the mouth and chin, so the face model may guess male.
                     # Head/hair features (long hair over shoulders, ponytail, female silhouette) give definitive truth (>95%).
                     gender = 'female' if f_head >= 0.45 else 'male'
                     conf = max(f_head, 0.75) if gender == 'female' else max(m_head, 0.75)
@@ -2324,7 +2324,7 @@ class FaceTrackerEngine:
                 if v:
                     v['today_check_in'] = cin
                     v['today_check_out'] = cout
-                    v['today_status'] = st or ('checked_out' if cout else 'in_hospital')
+                    v['today_status'] = st or ('checked_out' if cout else 'in_bakery')
                     v['last_in_time'] = cin
                     v['is_checkout_verified'] = bool(is_chk)
                     att_count += 1
@@ -2525,8 +2525,7 @@ class FaceTrackerEngine:
             top_k_indices = np.argsort(sims)[::-1][:20]
 
             # -----------------------------------------------------------------
-            # TIER 1: ENROLLED HOSPITAL STAFF PRIORITY (ArcFace 512-d / SFace 128-d)
-            # Doctors, consultants, nurses, and registered personnel.
+            # Enrolled bakery staff are matched first.
             # Verified enrolled staff have highest priority across all angle embeddings.
             # -----------------------------------------------------------------
             best_enrolled_vis = None
@@ -2719,7 +2718,7 @@ class FaceTrackerEngine:
                             employee_id, date, check_in_time, check_in_camera, check_in_camera_name,
                             check_out_time, check_out_camera, check_out_camera_name,
                             duration_minutes, status, is_checkout_verified, sightings_count, cameras_visited
-                        ) VALUES (?, ?, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'in_hospital', 0, 1, ?)
+                        ) VALUES (?, ?, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'in_bakery', 0, 1, ?)
                     """, (employee_id, date_str, camera_id))
                 conn.commit()
                 conn.close()
@@ -2730,7 +2729,7 @@ class FaceTrackerEngine:
         # -------------------------------------------------------------
         # ROLE 2: INBOUND ENTRY (Daily Check-In & Entry Attendance)
         # Updates check-in time (first entry passage of the day only).
-        # When returning from checkout (e.g. lunch), reactivates 'in_hospital' (On Duty).
+        # When returning from checkout (e.g. lunch), reactivates 'in_bakery' (On Duty).
         # Does NOT overwrite existing check-in time or clear the last check-out time.
         # -------------------------------------------------------------
         if crole == 'entry':
@@ -2743,7 +2742,7 @@ class FaceTrackerEngine:
                     v['today_check_in_camera_name'] = cam_name
                 if v.get('today_status') == 'checked_out':
                     is_reentry = True
-                v['today_status'] = 'in_hospital'
+                v['today_status'] = 'in_bakery'
                 v['is_checkout_verified'] = False
                 v['last_in_time'] = timestamp_iso
 
@@ -2765,7 +2764,7 @@ class FaceTrackerEngine:
                             employee_id, date, check_in_time, check_in_camera, check_in_camera_name,
                             check_out_time, check_out_camera, check_out_camera_name,
                             duration_minutes, status, is_checkout_verified, sightings_count, cameras_visited
-                        ) VALUES (?, ?, ?, ?, ?, NULL, NULL, NULL, 0, 'in_hospital', 0, 1, ?)
+                        ) VALUES (?, ?, ?, ?, ?, NULL, NULL, NULL, 0, 'in_bakery', 0, 1, ?)
                     """, (employee_id, date_str, timestamp_iso, camera_id, cam_name, camera_id))
                 else:
                     rec_id, ex_in, ex_out, scnt, cams_v = row
@@ -2780,7 +2779,7 @@ class FaceTrackerEngine:
                                 check_in_time = ?,
                                 check_in_camera = ?,
                                 check_in_camera_name = ?,
-                                status = 'in_hospital',
+                                status = 'in_bakery',
                                 is_checkout_verified = 0,
                                 sightings_count = sightings_count + 1,
                                 cameras_visited = ?
@@ -2789,7 +2788,7 @@ class FaceTrackerEngine:
                     else:
                         cur.execute("""
                             UPDATE daily_attendance SET
-                                status = 'in_hospital',
+                                status = 'in_bakery',
                                 is_checkout_verified = 0,
                                 sightings_count = sightings_count + 1,
                                 cameras_visited = ?
@@ -2935,7 +2934,7 @@ class FaceTrackerEngine:
         v_mem = self.unique_cache_by_id.get(employee_id, {})
         mem_status = v_mem.get('today_status')
         db_status = att_row[2] if att_row else None
-        is_on_duty = (mem_status == 'in_hospital') or (mem_status != 'checked_out' and db_status == 'in_hospital')
+        is_on_duty = (mem_status == 'in_bakery') or (mem_status != 'checked_out' and db_status == 'in_bakery')
 
         # If on duty but active_in_dt is not set, find active in timestamp
         if is_on_duty and active_in_dt is None:
@@ -3017,7 +3016,7 @@ class FaceTrackerEngine:
             in_t = r[1]
             out_t = r[4]
             dur_m = r[7] or 0
-            st = r[8] or 'in_hospital'
+            st = r[8] or 'in_bakery'
             is_chk = bool(r[9])
 
             in_disp = None
@@ -4322,7 +4321,7 @@ class FaceTrackerEngine:
                     COALESCE(NULLIF(TRIM(u.department), ''), 'General Staff') AS dept,
                     COUNT(DISTINCT u.id) AS total,
                     COUNT(DISTINCT d.employee_id) AS present,
-                    COUNT(DISTINCT CASE WHEN d.status = 'in_hospital' THEN d.employee_id END) AS in_campus
+                    COUNT(DISTINCT CASE WHEN d.status = 'in_bakery' THEN d.employee_id END) AS in_campus
                 FROM unique_visitors u
                 LEFT JOIN daily_attendance d ON u.id = d.employee_id AND {date_filter}
                 GROUP BY dept
@@ -4379,17 +4378,17 @@ class FaceTrackerEngine:
         cur.execute(f"""
             SELECT 
                 COUNT(DISTINCT employee_id) as total_present,
-                COUNT(DISTINCT CASE WHEN status = 'in_hospital' THEN employee_id END) as in_hospital,
+                COUNT(DISTINCT CASE WHEN status = 'in_bakery' THEN employee_id END) as in_bakery,
                 COUNT(DISTINCT CASE WHEN is_checkout_verified = 1 OR status = 'checked_out' THEN employee_id END) as checked_out
             FROM daily_attendance
             WHERE {target_date_sql}
         """)
         att_row = cur.fetchone()
         staff_present_today = att_row[0] if att_row else 0
-        in_hospital_today = att_row[1] if att_row else 0
+        in_bakery_today = att_row[1] if att_row else 0
         checked_out_today = att_row[2] if att_row else 0
 
-        in_campus_pct = round((in_hospital_today / max(1, total_personnel)) * 100, 1)
+        in_campus_pct = round((in_bakery_today / max(1, total_personnel)) * 100, 1)
         present_pct = round((staff_present_today / max(1, total_personnel)) * 100, 1)
         absent_today = max(0, total_personnel - staff_present_today)
         absent_pct = round((absent_today / max(1, total_personnel)) * 100, 1)
@@ -4449,22 +4448,17 @@ class FaceTrackerEngine:
         dh, dm = divmod(avg_hist_mins, 60)
         avg_30d_time_str = f"{dh}h {dm:02d}m"
 
-        # 5. Doctors / Clinical Specialists Present vs Enrolled
-        cur.execute("""
-            SELECT COUNT(*) FROM unique_visitors
-            WHERE (designation LIKE '%Doctor%' OR designation LIKE '%Physician%' OR designation LIKE '%Surgeon%' OR designation LIKE '%Consultant%' OR designation LIKE '%Chairman%' OR name LIKE 'Dr.%')
-        """)
-        total_doctors = cur.fetchone()[0] or 0
+        # Staff checked in today, compared with the enrolled roster.
+        cur.execute("SELECT COUNT(*) FROM unique_visitors")
+        total_staff = cur.fetchone()[0] or 0
 
         cur.execute(f"""
             SELECT COUNT(DISTINCT d.employee_id)
             FROM daily_attendance d
-            JOIN unique_visitors u ON d.employee_id = u.id
             WHERE {target_date_sql}
-            AND (u.designation LIKE '%Doctor%' OR u.designation LIKE '%Physician%' OR u.designation LIKE '%Surgeon%' OR u.designation LIKE '%Consultant%' OR u.designation LIKE '%Chairman%' OR u.name LIKE 'Dr.%')
         """)
-        doctors_present = cur.fetchone()[0] or 0
-        doctors_pct = round((doctors_present / max(1, total_doctors)) * 100, 1)
+        staff_on_shift = cur.fetchone()[0] or 0
+        staff_pct = round((staff_on_shift / max(1, total_staff)) * 100, 1)
 
         # 6. Avg Movement Stops (cameras / checkpoints visited per employee)
         cur.execute(f"""
@@ -4523,8 +4517,8 @@ class FaceTrackerEngine:
             'total_personnel': total_personnel,
             'total_staff_present_today': staff_present_today,
             'present_percent': present_pct,
-            'currently_in_hospital': in_hospital_today,
-            'in_campus_now': in_hospital_today,
+            'currently_in_bakery': in_bakery_today,
+            'in_campus_now': in_bakery_today,
             'in_campus_percent': in_campus_pct,
             'checked_out_today': checked_out_today,
             'absent_today': absent_today,
@@ -4538,9 +4532,9 @@ class FaceTrackerEngine:
             'avg_active_diff_str': avg_active_diff_str,
             'avg_daily_time_30d': avg_30d_time_str,
             'attendance_rate_30d': 86.4,
-            'total_doctors': total_doctors,
-            'doctors_present': doctors_present,
-            'doctors_percent': doctors_pct,
+            'total_staff': total_staff,
+            'staff_on_shift': staff_on_shift,
+            'staff_percent': staff_pct,
             'avg_movement_stops': avg_stops,
             'productivity_index': prod_index,
             'time_at_work_area': time_at_work_area,
@@ -4916,7 +4910,7 @@ class FaceTrackerEngine:
                 if v_mem.get('today_status') == 'checked_out':
                     today_status = 'CHECKED OUT'
                     is_checkout_verified = True
-                elif v_mem.get('today_status') == 'in_hospital':
+                elif v_mem.get('today_status') == 'in_bakery':
                     today_status = 'IN BAKERY'
                     is_checkout_verified = False
 

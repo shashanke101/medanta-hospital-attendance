@@ -1,6 +1,6 @@
 import sqlite3
 
-db = r'C:\Users\Shrishail S K\Downloads\medanta-hospital-employee-tracker\medanta-hospital-employee-tracker\backend\face_tracker.db'
+db = str(__import__('pathlib').Path(__file__).resolve().parent / 'backend' / 'face_tracker.db')
 conn = sqlite3.connect(db)
 c = conn.cursor()
 c.execute("UPDATE unique_visitors SET name = REPLACE(name, 'EMP-EMP-', 'EMP-') WHERE name LIKE '%EMP-EMP-%'")

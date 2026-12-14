@@ -274,7 +274,7 @@ export default function JourneyTimelineModal({ visitorId, isOpen, onClose, onDel
         ? journey.today_duration_str
         : (dailyRec?.duration_str || (dailyRec?.duration_minutes ? `${dailyRec.duration_minutes}m` : null));
 
-      const isOngoing = dStr === todayStr && (journey?.today_status === 'IN BAKERY' || journey?.today_status === 'IN HOSPITAL' || journey?.today_status === 'in_hospital' || !dailyRec?.is_checkout_verified);
+      const isOngoing = dStr === todayStr && (journey?.today_status === 'IN BAKERY' || journey?.today_status === 'in_bakery' || !dailyRec?.is_checkout_verified);
 
       return {
         date: dStr,

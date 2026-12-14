@@ -35,7 +35,7 @@ export default function RecentVisitorsGrid({
 
   // Search & Filter controls
   const [searchQuery, setSearchQuery] = useState('');
-  const [attendanceFilter, setAttendanceFilter] = useState('all'); // 'all', 'in_hospital', 'checked_out', 'enrolled', 'auto'
+  const [attendanceFilter, setAttendanceFilter] = useState('all'); // 'all', 'in_bakery', 'checked_out', 'enrolled', 'auto'
   const [displayLimit, setDisplayLimit] = useState(24);
 
   // Active crop preview per visitor card: { [visitorId]: activeCropIndex }
@@ -88,7 +88,7 @@ export default function RecentVisitorsGrid({
       const isEnrolled = Boolean(vis.is_enrolled || (vis.registered_name && !vis.registered_name.startsWith('EMP-')));
       const isCheckedOut = vis.today_status === 'CHECKED OUT' || vis.is_checkout_verified;
 
-      if (attendanceFilter === 'in_hospital' && isCheckedOut) return false;
+      if (attendanceFilter === 'in_bakery' && isCheckedOut) return false;
       if (attendanceFilter === 'checked_out' && !isCheckedOut) return false;
       if (attendanceFilter === 'enrolled' && !isEnrolled) return false;
       if (attendanceFilter === 'auto' && isEnrolled) return false;
@@ -311,7 +311,7 @@ export default function RecentVisitorsGrid({
           <div style={{ display: 'flex', backgroundColor: '#f1f5f9', borderRadius: '8px', padding: '3px', gap: '2px' }}>
             {[
               { id: 'all', label: `All (${activeVisitors.length})` },
-              { id: 'in_hospital', label: 'On Duty (Inside)' },
+              { id: 'in_bakery', label: 'On Duty (Inside)' },
               { id: 'checked_out', label: 'Checked Out' },
               { id: 'enrolled', label: 'Enrolled Staff' },
               { id: 'auto', label: 'Auto EMP' }

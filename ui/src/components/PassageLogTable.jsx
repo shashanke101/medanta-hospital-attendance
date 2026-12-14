@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 
 export default function PassageLogTable({ visitors = [], alerts = [], onOpenJourney }) {
-  const [filterMode, setFilterMode] = useState('all'); // 'all' | 'in_hospital' | 'checked_out' | 'multi'
+  const [filterMode, setFilterMode] = useState('all'); // 'all' | 'in_bakery' | 'checked_out' | 'multi'
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -9,8 +9,8 @@ export default function PassageLogTable({ visitors = [], alerts = [], onOpenJour
   // Filter list
   const baseList = useMemo(() => {
     let list = visitors || [];
-    if (filterMode === 'in_hospital') {
-      return list.filter(v => v.today_status === 'IN BAKERY' || v.today_status === 'IN HOSPITAL' || v.today_status === 'in_hospital' || !v.is_checkout_verified);
+    if (filterMode === 'in_bakery') {
+      return list.filter(v => v.today_status === 'IN BAKERY' || v.today_status === 'in_bakery' || !v.is_checkout_verified);
     }
     if (filterMode === 'checked_out') {
       return list.filter(v => v.today_status === 'CHECKED OUT' || v.is_checkout_verified);
@@ -127,7 +127,7 @@ export default function PassageLogTable({ visitors = [], alerts = [], onOpenJour
           <div style={{ display: 'flex', backgroundColor: '#f1f5f9', borderRadius: '8px', padding: '3px', gap: '2px' }}>
             {[
               { id: 'all', label: `All Staff (${visitors.length})` },
-              { id: 'in_hospital', label: 'On Duty (Inside)' },
+              { id: 'in_bakery', label: 'On Duty (Inside)' },
               { id: 'checked_out', label: 'Checked Out' },
               { id: 'multi', label: 'Multi-Camera Transit' }
             ].map((btn) => (

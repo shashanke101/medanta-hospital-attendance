@@ -296,7 +296,7 @@ export default function EmployeeRegistry({
       const isCheckedOut = v.today_status === 'CHECKED OUT' || v.is_checkout_verified || v.is_absent_from_premises;
       const isExitLast = v.last_camera && (String(v.last_camera).toLowerCase().includes('exit') || String(v.camera_name || '').toLowerCase().includes('exit'));
       const hasCheckedIn = Boolean(v.today_check_in);
-      const isNotBack = v.today_status !== 'IN BAKERY' && v.today_status !== 'IN HOSPITAL' && v.today_status !== 'in_hospital';
+      const isNotBack = v.today_status !== 'IN BAKERY' && v.today_status !== 'in_bakery';
       return hasCheckedIn && (isCheckedOut || isExitLast) && isNotBack;
     }).map(v => {
       let missingMins = v.missing_mins || 0;
@@ -386,7 +386,7 @@ export default function EmployeeRegistry({
       if (statusFilter === 'blacklisted' && !isBlk) return false;
       if (statusFilter === 'enrolled' && !isEnrolled) return false;
       if (statusFilter === 'auto' && isEnrolled) return false;
-      if (statusFilter === 'in_hospital' && (isCheckedOut || v.today_status === 'NOT SEEN TODAY')) return false;
+      if (statusFilter === 'in_bakery' && (isCheckedOut || v.today_status === 'NOT SEEN TODAY')) return false;
       if (statusFilter === 'checked_out' && !isCheckedOut) return false;
       if (deptFilter !== 'all' && (v.department || 'General Staff') !== deptFilter) return false;
       if (search.trim()) {
@@ -1143,7 +1143,7 @@ export default function EmployeeRegistry({
                 ['all', `All (${activeSection === 'auto_enroll' ? autoEnrolledStaff.length : visitors.length})`],
                 ['enrolled', `Enrolled (${enrolledStaffCount})`],
                 ['auto', `Auto ID (${autoEnrolledStaff.length})`],
-                ['in_hospital', 'On Duty'],
+                ['in_bakery', 'On Duty'],
                 ['checked_out', 'Checked Out'],
                 ['blacklisted', `🚨 Blacklisted (${blacklistedStaffCount})`]
               ].map(([id, label]) => (

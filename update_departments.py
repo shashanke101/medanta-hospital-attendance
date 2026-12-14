@@ -1,50 +1,30 @@
 import sqlite3
 
-db_path = r'C:\Users\Shrishail S K\Downloads\medanta-hospital-employee-tracker\medanta-hospital-employee-tracker\backend\face_tracker.db'
+db_path = str(__import__('pathlib').Path(__file__).resolve().parent / 'backend' / 'face_tracker.db')
 conn = sqlite3.connect(db_path)
 cur = conn.cursor()
 
 departments = [
     {
-        "name": "Cardiology",
-        "designations": ["Sr. Consultant Cardiologist", "Interventional Cardiologist", "Cardiac Nurse Specialist", "Cath Lab In-Charge", "Associate Consultant - Cardiology"],
-        "names": ["Dr. Arvind Kumar", "Dr. Sanjeev Trehan", "Dr. Praveen Chandra", "Nurse Kavita Rao", "Dr. Manish Bansal", "Dr. RR Kasliwal"]
+        "name": "Kitchen",
+        "designations": ["Head Baker", "Baker", "Pastry Cook", "Kitchen Assistant"],
+        "names": ["Arvind Kumar", "Sanjeev Trehan", "Praveen Chandra", "Kavita Rao", "Manish Bansal", "RR Kasliwal"]
     },
     {
-        "name": "Oncology",
-        "designations": ["Principal Director - Medical Oncology", "Surgical Oncologist", "Radiation Oncologist", "Chemotherapy Nurse Lead", "Oncology Specialist"],
-        "names": ["Dr. Meera Sharma", "Dr. Ashok Vaid", "Dr. Kanchan Kaur", "Nurse Sunita Verma", "Dr. Tejinder Kataria", "Dr. Rajeev Agarwal"]
+        "name": "Packaging",
+        "designations": ["Packing Lead", "Packer", "Dispatch Assistant"],
+        "names": ["Meera Sharma", "Ashok Vaid", "Kanchan Kaur", "Sunita Verma", "Tejinder Kataria", "Rajeev Agarwal"]
     },
     {
-        "name": "Neurosciences",
-        "designations": ["Director - Neurosurgery", "Sr. Consultant Neurologist", "Neuro-Interventionalist", "Neuro-Critical Care Specialist", "Stroke Unit Nurse"],
-        "names": ["Dr. Rohit Malhotra", "Dr. VP Singh", "Dr. Arun Garg", "Nurse Deepa Nair", "Dr. AN Jha", "Dr. Sudhir Dubey"]
+        "name": "Counter",
+        "designations": ["Counter Lead", "Cashier", "Queue Host"],
+        "names": ["Rohit Malhotra", "VP Singh", "Arun Garg", "Deepa Nair", "AN Jha", "Sudhir Dubey"]
     },
     {
-        "name": "Orthopaedics",
-        "designations": ["Chairman - Orthopaedics", "Sr. Joint Replacement Surgeon", "Spine Surgery Consultant", "Sports Injury Specialist", "Ortho Surgical Nurse"],
-        "names": ["Dr. Ashok Rajgopal", "Dr. Raman Kant Aggarwal", "Dr. SKS Marya", "Nurse Shalini Menon", "Dr. Vivek Dahiya", "Dr. Vipin Mohan"]
+        "name": "Seating",
+        "designations": ["Floor Lead", "Host", "Server"],
+        "names": ["Ashok Rajgopal", "Raman Kant Aggarwal", "SKS Marya", "Shalini Menon", "Vivek Dahiya", "Vipin Mohan"]
     },
-    {
-        "name": "Emergency & Trauma",
-        "designations": ["Head - Emergency Medicine", "Sr. Trauma Consultant", "Emergency Medical Officer", "Chief Triage Nurse", "Paramedic Specialist"],
-        "names": ["Dr. Sanjay Sharma", "Dr. Tamorish Kole", "Nurse Anita Deshmukh", "Dr. Vikas Goyal", "Paramedic Rahul Patil", "Dr. Shweta Rastogi"]
-    },
-    {
-        "name": "ICU & Critical Care",
-        "designations": ["Director - Critical Care", "Sr. Intensivist", "Senior ICU Staff Nurse", "ECMO Specialist", "Respiratory Care Practitioner"],
-        "names": ["Nurse Priya N", "Dr. Yatin Mehta", "Dr. Subhash Todi", "Nurse Anjali Saxena", "Dr. Jeetendra Sharma", "Dr. Pooja Sethi"]
-    },
-    {
-        "name": "Nursing Services",
-        "designations": ["Chief Nursing Officer", "Senior Sister In-Charge", "Infection Control Nurse", "Clinical Staff Nurse", "Ward Nursing Supervisor"],
-        "names": ["Sister Grace Thomas", "Sister Reena Mathew", "Nurse Bhavna Joshi", "Nurse Sneha Kulkarni", "Nurse Mary Varghese", "Sister Preeti Paul"]
-    },
-    {
-        "name": "Operations (OT)",
-        "designations": ["Director - Anaesthesia & OT", "Sr. Anaesthesiologist", "Lead OT Technician", "Sterile Services Specialist", "Surgical Scrub Nurse"],
-        "names": ["Mr. S. Ramesh", "Dr. Vijay Vohra", "Dr. Sangeeta Khanna", "OT Tech Rajesh Sen", "Nurse Pooja Negi", "Dr. Deepa Khurana"]
-    }
 ]
 
 cur.execute("SELECT id, name, department, designation FROM unique_visitors ORDER BY id")

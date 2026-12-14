@@ -11,16 +11,16 @@ export default function KpiCards({ kpis, period = 'today', onDataRefresh }) {
   const pText = periodLabelMap[p] || 'Today';
 
   const totalPersonnel = kpis?.total_personnel ?? 224;
-  const inCampusNow = kpis?.in_campus_now ?? kpis?.currently_in_hospital ?? 176;
+  const inCampusNow = kpis?.in_campus_now ?? kpis?.currently_in_bakery ?? 176;
   const inCampusPct = kpis?.in_campus_percent ?? (totalPersonnel ? Math.round((inCampusNow / totalPersonnel) * 1000) / 10 : 78.6);
   const checkedOut = kpis?.checked_out_today ?? 48;
   const lateArrivals = kpis?.late_arrivals ?? 0;
   const latePct = kpis?.late_arrivals_percent ?? 0;
   const avgActiveTime = kpis?.avg_active_time_str || kpis?.avg_daily_time_30d || '7h 26m';
   const avgActiveDiff = kpis?.avg_active_diff_str || '+14m vs avg.';
-  const doctorsPresent = kpis?.doctors_present ?? 142;
-  const totalDoctors = kpis?.total_doctors ?? 142;
-  const doctorsPct = kpis?.doctors_percent ?? (totalDoctors ? Math.round((doctorsPresent / totalDoctors) * 1000) / 10 : 100);
+  const staffOnShift = kpis?.staff_on_shift ?? 142;
+  const totalStaff = kpis?.total_staff ?? 142;
+  const staffPct = kpis?.staff_percent ?? (totalStaff ? Math.round((staffOnShift / totalStaff) * 1000) / 10 : 100);
   const productivityIndex = kpis?.productivity_index ?? 92.4;
   const avgStops = kpis?.avg_movement_stops ?? 2.1;
   const timeAtWork = kpis?.time_at_work_area ?? 88.6;
@@ -170,10 +170,10 @@ export default function KpiCards({ kpis, period = 'today', onDataRefresh }) {
       )
     },
     {
-      id: 'doctors_present',
+      id: 'staff_on_shift',
       label: 'Staff On Shift',
-      value: `${doctorsPresent} / ${totalDoctors}`,
-      secondary: `(${doctorsPct}%)`,
+      value: `${staffOnShift} / ${totalStaff}`,
+      secondary: `(${staffPct}%)`,
       subtext: 'People checked in today',
       accent: '#7c3aed', // Purple
       bgLight: '#f5f3ff',
